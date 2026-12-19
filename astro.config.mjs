@@ -31,6 +31,21 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Pages Functions don't run in Astro dev. Only proxy search, without local credentials.
+    server: {
+      proxy: {
+        '^/api/search(?:[?]|$)': {
+          target: 'https://al-ibadah.com',
+          changeOrigin: true,
+          configure(proxy) {
+            proxy.on('proxyReq', (request) => {
+              request.removeHeader('cookie')
+              request.removeHeader('authorization')
+            })
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '~': '/src',

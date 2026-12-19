@@ -15,12 +15,12 @@ const { largePadding } = Astro.props
   <main
     id="main"
     class:list={[
-      'w-full max-w-3xl mx-auto px-4 flex-1',
+      'page-frame flex-1',
       largePadding ? 'py-12 sm:py-16' : 'py-6 sm:py-8',
     ]}
   >
     <slot />
+    <ScrollToTop />
   </main>
   <Footer />
-  <ScrollToTop />
 </div>

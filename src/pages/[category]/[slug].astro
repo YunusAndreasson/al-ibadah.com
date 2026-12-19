@@ -94,6 +94,7 @@ const jsonLd = [
       author={article.data.author}
       source={article.data.source}
       category={categoryName}
+      topic={{ name: categoryName!, href: `/${category}` }}
       relatedArticles={relatedArticles}
     >
       <Content />

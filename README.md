@@ -94,7 +94,8 @@ pnpm verify    # what CI runs: lint, unused code, type check, validation, build
 | `pnpm og:image` | Renders the social card, `public/og-image.png`, from `scripts/og-image.html` |
 | `pnpm deploy` | Build, PDF, and upload to Cloudflare Pages |
 
-The Pages Functions don't run under `pnpm dev`; try them with
+`pnpm dev` forwards `/api/search` queries to the production site. Title and term
+matching runs locally. To test changes to Pages Functions themselves, run
 `pnpm build && pnpm exec wrangler pages dev dist`.
 
 ### Layout

@@ -159,13 +159,17 @@ const ogImageURL = new URL('/og-image.png', Astro.site)
         const hasHover = window.matchMedia('(hover: hover)').matches
         const ac = new AbortController()
 
+        let hideTimer: number | undefined
         function show(target: Element) {
+          window.clearTimeout(hideTimer)
           const text = target.getAttribute('data-definition') || target.getAttribute('data-tooltip')
           if (!text) return
 
           tooltip.textContent = text
           tooltip.style.display = 'block'
+          activeTarget?.removeAttribute('aria-describedby')
           activeTarget = target
+          target.setAttribute('aria-describedby', tooltip.id)
 
           const rect = target.getBoundingClientRect()
           const tipRect = tooltip.getBoundingClientRect()
@@ -182,19 +186,36 @@ const ogImageURL = new URL('/og-image.png', Astro.site)
           // If above viewport, show below instead
           if (top < 8) top = rect.bottom + 8
 
+          top = Math.max(8, Math.min(top, window.innerHeight - tipRect.height - 8))
           tooltip.style.top = `${top}px`
           tooltip.style.left = `${left}px`
         }
 
         function hide() {
+          window.clearTimeout(hideTimer)
           tooltip.style.display = 'none'
+          activeTarget?.removeAttribute('aria-describedby')
           activeTarget = null
         }
 
         const sel = '.glossary-term, sup a[data-footnote-ref][data-tooltip]'
 
+        document.querySelectorAll<HTMLElement>('.glossary-term[data-definition]').forEach(term => {
+          if (!term.closest('a,button')) term.tabIndex = 0
+        })
+        document.addEventListener('focusin', e => {
+          const t = (e.target as Element).closest(sel)
+          if (t?.matches(':focus-visible')) show(t)
+        }, { signal: ac.signal })
+        document.addEventListener('focusout', hide, { signal: ac.signal })
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') hide()
+        }, { signal: ac.signal })
+
         // Desktop: hover
         if (hasHover) {
+          tooltip.addEventListener('mouseenter', () => window.clearTimeout(hideTimer))
+          tooltip.addEventListener('mouseleave', hide)
           document.addEventListener('mouseover', (e) => {
             const t = (e.target as Element).closest(sel)
             if (t) show(t)
@@ -204,13 +225,14 @@ const ogImageURL = new URL('/og-image.png', Astro.site)
             const t = (e.target as Element).closest(sel)
             if (!t) return
             const rel = (e as MouseEvent).relatedTarget as Node | null
-            if (!rel || !t.contains(rel)) hide()
+            if (!rel || !t.contains(rel)) hideTimer = window.setTimeout(hide, 180)
           }, { signal: ac.signal })
         }
 
         // Tap (touch devices + desktop click fallback)
         document.addEventListener('click', (e) => {
           const t = (e.target as Element).closest(sel)
+          if (tooltip.contains(e.target as Node)) return
           if (t) {
             if (!hasHover && t.matches('a[data-footnote-ref]')) e.preventDefault()
             if (activeTarget === t) hide()
@@ -223,7 +245,10 @@ const ogImageURL = new URL('/og-image.png', Astro.site)
         // Dismiss on scroll
         window.addEventListener('scroll', hide, { passive: true, signal: ac.signal })
 
-        ;(window as any).__tooltipCleanup = () => ac.abort()
+        ;(window as any).__tooltipCleanup = () => {
+          window.clearTimeout(hideTimer)
+          ac.abort()
+        }
       }
 
       initFootnoteTooltips()

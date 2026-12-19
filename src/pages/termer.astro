@@ -85,11 +85,11 @@ const termCount = Object.keys(glossary).length
               </h2>
               <dl class="space-y-3">
                 {terms.map((term) => (
-                  <div class="grid grid-cols-[1fr_2fr] gap-4">
+                  <div class="grid sm:grid-cols-[1fr_2fr] gap-1 sm:gap-4">
                     <dt class="font-medium">
                       <em>{term.canonical}</em>
                     </dt>
-                    <dd class="text-muted-foreground">{term.definition}</dd>
+                    <dd class="definition">{term.definition}</dd>
                   </div>
                 ))}
               </dl>

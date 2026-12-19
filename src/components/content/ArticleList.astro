@@ -1,0 +1,20 @@
+---
+import type { RelatedArticle } from '~/lib/related-articles'
+import { renderTitle } from '~/lib/render-title'
+
+interface Props {
+  articles: RelatedArticle[]
+}
+
+const { articles } = Astro.props
+---
+<ul>
+  {articles.map(({href, title, author}) => (
+    <li data-entry>
+      <a href={href} class="reading-row">
+        <span class="entry-title" set:html={renderTitle(title)} />
+        {author && <span class="byline">{author}</span>}
+      </a>
+    </li>
+  ))}
+</ul>

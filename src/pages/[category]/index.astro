@@ -1,7 +1,9 @@
 ---
 import { getCollection } from 'astro:content'
+import ArticleList from '~/components/content/ArticleList.astro'
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro'
 import PageLayout from '~/components/layout/PageLayout.astro'
+import IndexFilter from '~/components/ui/IndexFilter.astro'
 import SubcategoryName from '~/components/ui/SubcategoryName.astro'
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import { CATEGORY_DESCRIPTIONS, CATEGORY_NAMES, deriveSubcategoryName } from '~/lib/content-utils'
@@ -14,6 +16,7 @@ export async function getStaticPaths() {
   const categoryMap = new Map<
     string,
     {
+      direct: Array<{ href: string; title: string; author?: string }>
       subcategories: Map<string, { name: string; articleCount: number }>
     }
   >()
@@ -23,10 +26,16 @@ export async function getStaticPaths() {
     const category = segments[0]
 
     if (!categoryMap.has(category)) {
-      categoryMap.set(category, { subcategories: new Map() })
+      categoryMap.set(category, { subcategories: new Map(), direct: [] })
     }
 
-    if (segments.length === 3) {
+    if (segments.length === 2) {
+      categoryMap.get(category)!.direct.push({
+        href: `/${article.id}`,
+        title: article.data.title,
+        author: article.data.author,
+      })
+    } else if (segments.length === 3) {
       const subcategory = segments[1]
       const catData = categoryMap.get(category)!
       if (!catData.subcategories.has(subcategory)) {
@@ -43,6 +52,7 @@ export async function getStaticPaths() {
     params: { category },
     props: {
       categoryName: CATEGORY_NAMES[category] || category,
+      direct: data.direct.sort((a, b) => a.title.localeCompare(b.title, 'sv')),
       subcategories: Array.from(data.subcategories.entries())
         .map(([slug, info]) => ({ slug, name: info.name, articleCount: info.articleCount }))
         .sort((a, b) => a.name.localeCompare(b.name, 'sv')),
@@ -51,11 +61,11 @@ export async function getStaticPaths() {
 }
 
 const { category } = Astro.params
-const { categoryName, subcategories } = Astro.props
+const { categoryName, subcategories, direct } = Astro.props
 const categoryDescription = CATEGORY_DESCRIPTIONS[category!]
 const totalArticles = subcategories.reduce(
   (sum: number, s: { articleCount: number }) => sum + s.articleCount,
-  0
+  direct.length
 )
 const breadcrumbItems = [
   { label: 'Hem', href: '/' },
@@ -81,24 +91,31 @@ const jsonLd = [
   <PageLayout>
     <Breadcrumbs items={[{ label: 'Hem', href: '/' }]} />
 
-    <h1 class="page-title mb-8 mt-8 animate-fade-up">{categoryName}</h1>
-
-    {subcategories.length > 0 ? (
-      <div class="grid gap-3">
-        {subcategories.map((sub: { slug: string; name: string; articleCount: number }, i: number) => (
-          <a
-            href={`/${category}/${sub.slug}`}
-            class="card flex items-center justify-between animate-fade-up"
-            data-astro-prefetch="viewport"
-            style={`animation-delay: ${(i + 1) * 40}ms`}
-          >
-            <SubcategoryName name={sub.name} />
-            <span class="text-sm text-muted-foreground">{sub.articleCount}</span>
-          </a>
-        ))}
-      </div>
-    ) : (
-      <p class="text-muted-foreground">Inga underkategorier i denna kategori.</p>
-    )}
+    <h1 class="page-title mt-7 mb-2.5">{categoryName}</h1>
+    <p class="text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">{categoryDescription}</p>
+    <p class="byline mb-7">{totalArticles} utlåtanden</p>
+    <IndexFilter count={subcategories.length + direct.length}>
+      {subcategories.length > 0 && (
+        <section data-group>
+          <h2 class="section-label mb-3">Ämnen</h2>
+          <ul>
+            {subcategories.map(sub => (
+              <li data-entry>
+                <a href={`/${category}/${sub.slug}`} class="subject-row">
+                  <SubcategoryName name={sub.name} />
+                  <span class="count">{sub.articleCount}<span class="sr-only"> utlåtanden</span></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {direct.length > 0 && (
+        <section data-group class="mt-10">
+          <h2 class="section-label mb-3">Fler utlåtanden inom {categoryName.toLowerCase()}</h2>
+          <ArticleList articles={direct} />
+        </section>
+      )}
+    </IndexFilter>
   </PageLayout>
 </BaseLayout>

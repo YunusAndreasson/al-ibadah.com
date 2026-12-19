@@ -89,6 +89,7 @@ const jsonLd = [buildBreadcrumbSchema(breadcrumbItems), articleSchema]
       author={article.data.author}
       source={article.data.source}
       category={categoryName}
+      topic={{ name: subcategoryName, href: `/${category}/${subcategory}` }}
       relatedArticles={relatedArticles}
     >
       <Content />

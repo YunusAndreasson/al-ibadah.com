@@ -37,26 +37,26 @@
   --color-foreground: oklch(0.25 0.02 55);
   --color-muted: oklch(0.94 0.01 75);
   --color-muted-foreground: oklch(0.52 0.02 55);
-  --color-subtle-foreground: oklch(0.64 0.015 55);
+  --color-subtle-foreground: oklch(0.53 0.015 55);
   --color-border: oklch(0.90 0.01 75);
 
   /* Semantic tokens */
   --color-ring: oklch(0.52 0.02 55);
-  --color-blockquote: var(--color-muted-foreground);
+  --color-blockquote: oklch(0.37 0.02 55);
 }
 
 /* Dark mode - warm charcoal palette */
 .dark {
   --color-background: oklch(0.20 0.015 55);
-  --color-foreground: oklch(0.88 0.01 75);
+  --color-foreground: oklch(0.90 0.012 75);
   --color-muted: oklch(0.25 0.015 55);
-  --color-muted-foreground: oklch(0.63 0.01 55);
-  --color-subtle-foreground: oklch(0.50 0.01 55);
+  --color-muted-foreground: oklch(0.71 0.01 55);
+  --color-subtle-foreground: oklch(0.67 0.01 55);
   --color-border: oklch(0.30 0.015 55);
 
   /* Semantic tokens */
   --color-ring: oklch(0.63 0.01 55);
-  --color-blockquote: oklch(0.72 0.01 55);
+  --color-blockquote: oklch(0.80 0.01 55);
 }
 
 /* Base styles */
@@ -67,7 +67,7 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-optical-sizing: auto;
-  text-size-adjust: none;
+  scroll-padding-top: 4.5rem;
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
 }
@@ -102,19 +102,15 @@ body {
   background-color: oklch(0.75 0.02 75 / 0.3);
 }
 
-/* Typography for reading
- *
- * Optimized for long-form reading:
- * - Font size: 18px base, scales 18-20px (research suggests 18-21px ideal)
- * - Line height: 1.618 (golden ratio — optimal for 65ch lines with serif fonts)
- * - Line length: 65ch (ideal range is 45-75ch, 66 is "perfect")
- * - Paragraph spacing: 1.2em (roughly 0.75x line-height for good flow)
- */
+.article-actions button {
+  min-height: 44px;
+  font-size: 0.8125rem;
+}
+
 .prose-reading {
   font-family: var(--font-serif);
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
-  line-height: 1.618;
-  max-width: 65ch;
+  font-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.3125rem);
+  line-height: 1.6;
   font-kerning: normal;
   font-variant-ligatures: common-ligatures contextual discretionary-ligatures;
   font-variant-numeric: oldstyle-nums proportional-nums;
@@ -122,10 +118,11 @@ body {
   hanging-punctuation: first allow-end last;
   overflow-wrap: break-word;
   hyphens: auto;
+  hyphenate-limit-chars: 10 4 4;
 }
 
 .prose-reading p {
-  margin-bottom: 1.2em;
+  margin-bottom: 1em;
   text-wrap: pretty;
 }
 
@@ -137,13 +134,7 @@ body {
 }
 
 .prose-reading h1 {
-  font-family: var(--font-sans);
-  font-size: 2.25rem;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
   margin-bottom: 1rem;
-  text-wrap: balance;
 }
 
 .prose-reading h2 {
@@ -216,16 +207,18 @@ body {
 /* Q&A labels - Fråga/Svar styling */
 .prose-reading .qa-label {
   font-family: var(--font-serif);
-  font-size: 0.9em;
   font-weight: 600;
-  letter-spacing: 0.01em;
-  color: var(--color-subtle-foreground);
+  color: color-mix(in oklch, var(--color-foreground) 62%, var(--color-muted-foreground));
+}
+
+.prose-reading p:has(> .qa-label):not(:first-child) {
+  margin-top: 1.35em;
 }
 
 .prose-reading blockquote {
-  border-left: 2px solid var(--color-muted-foreground);
-  padding-left: 1.25rem;
-  margin: 1.5em 0;
+  border-inline-start: 2px solid var(--color-border);
+  padding-inline-start: clamp(0.875rem, 4vw, 1.25rem);
+  margin-block: 1.25em;
   color: var(--color-blockquote);
 }
 
@@ -281,7 +274,7 @@ body {
 /* Footnotes section at bottom */
 .prose-reading .footnotes {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--color-muted-foreground);
   margin-top: 3rem;
@@ -323,7 +316,7 @@ body {
   left: 0;
   top: 0.35em;
   font-family: var(--font-sans);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--color-muted-foreground);
   background-color: var(--color-muted);
@@ -356,7 +349,7 @@ body {
 
 /* Superscript footnote references */
 .prose-reading sup a[data-footnote-ref] {
-  font-size: 0.75em;
+  font-size: 0.95em;
   font-weight: 600;
   text-decoration: none;
   color: inherit;
@@ -371,10 +364,12 @@ body {
   position: fixed;
   display: none;
   padding: 0.5rem 0.75rem;
-  max-width: min(280px, 80vw);
+  max-width: min(21rem, 90vw);
+  max-height: 60dvh;
+  overflow: auto;
   width: max-content;
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-style: normal;
   font-weight: 400;
   line-height: 1.5;
@@ -385,7 +380,7 @@ body {
   box-shadow: 0 4px 12px oklch(0 0 0 / 0.12);
   white-space: normal;
   z-index: 50;
-  pointer-events: none;
+  overscroll-behavior: contain;
 }
 
 .dark .prose-tooltip {
@@ -460,12 +455,12 @@ body {
 }
 
 /* Page title - consistent across all pages */
-.page-title {
+.prose-reading h1, .page-title {
   font-family: var(--font-sans);
   font-size: clamp(1.875rem, 1.5rem + 2vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-weight: 640;
+  line-height: 1.18;
+  letter-spacing: -0.026em;
   text-wrap: balance;
 }
 
@@ -478,14 +473,17 @@ body {
 }
 
 .arabic-inline {
-  font-size: 0.85em;
-  color: var(--color-subtle-foreground);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1em;
+  color: var(--color-muted-foreground);
   font-weight: 400;
   margin-left: 0.5em;
 }
 
-/* Safe area utilities for notched devices */
-.safe-x {
+/* Shared edges for the masthead, main text and footer, including landscape safe areas. */
+.page-frame {
+  @apply mx-auto w-full max-w-3xl;
   padding-left: max(1rem, env(safe-area-inset-left));
   padding-right: max(1rem, env(safe-area-inset-right));
 }
@@ -646,15 +644,86 @@ a, button, [role="button"] {
 /* Glossary terms - hover tooltips for terminology */
 .glossary-term {
   text-decoration: underline;
-  text-decoration-style: wavy;
-  text-decoration-color: color-mix(in oklch, var(--color-muted-foreground) 45%, transparent);
+  text-decoration-style: dotted;
+  text-decoration-color: color-mix(in oklch, var(--color-muted-foreground) 62%, transparent);
   text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
+  text-underline-offset: 0.2em;
   cursor: help;
+}
+
+.glossary-term:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+  text-decoration-style: solid;
 }
 
 em.glossary-term {
   font-style: italic;
 }
 
+.reading-row, .subject-row {
+  display: block;
+  border-top: 1px solid var(--color-border);
+  padding-block: 0.9375rem;
+}
+.subject-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.entry-title {
+  display: block;
+  font-size: 1.0625rem;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.reading-row:hover .entry-title, .subject-row:hover > :first-child, .topic-return:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.byline, .count, .topic-return {
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+}
+.byline:not(:empty) { display: block; margin-top: 0.25rem; }
+.reading-row .byline { font-size: 0.8125rem; margin-top: 0.1875rem; }
+.count { font-variant-numeric: tabular-nums; }
+.topic-return { display: inline-block; padding-block: 0.75rem; }
+.reading-tools { justify-content: flex-end; }
+.search-input {
+  width: 100%;
+  border: 1px solid color-mix(in oklch, var(--color-border) 72%, var(--color-muted-foreground));
+  border-radius: 0.625rem;
+  padding: 0.875rem 1rem;
+}
+input::placeholder { color: var(--color-muted-foreground); opacity: 1; }
 
+/* Search */
+.search-dialog {
+  width: min(38rem, 94vw);
+  margin: min(10dvh, 5rem) auto auto;
+  max-height: 84dvh;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+}
+.search-dialog::backdrop { background: rgb(20 20 15 / 40%); }
+#search-results {
+  max-height: 58dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#search-results fieldset { min-width: 0; }
+#search-results [role=option] {
+  border-top: 1px solid var(--color-border);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+#search-results [role=option]:hover, #search-results [aria-selected=true] {
+  background: var(--color-muted);
+}
+#search-results [aria-selected=true] { box-shadow: inset 3px 0 var(--color-ring); }
+#search-results .entry-title { font-size: 0.9375rem; }

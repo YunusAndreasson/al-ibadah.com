@@ -1,11 +1,12 @@
 ---
 import { getCollection } from 'astro:content'
+import ArticleList from '~/components/content/ArticleList.astro'
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro'
 import PageLayout from '~/components/layout/PageLayout.astro'
+import IndexFilter from '~/components/ui/IndexFilter.astro'
 import SubcategoryName from '~/components/ui/SubcategoryName.astro'
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import { CATEGORY_NAMES, deriveSubcategoryName } from '~/lib/content-utils'
-import { renderTitle } from '~/lib/render-title'
 import { buildBreadcrumbSchema, buildCollectionPageSchema } from '~/lib/structured-data'
 
 export async function getStaticPaths() {
@@ -92,22 +93,10 @@ const jsonLd = [
 
     <SubcategoryName name={subcategoryName} variant="title" />
 
-    {articles.length > 0 ? (
-      <div class="grid gap-3">
-        {articles.map((article: { slug: string; title: string; author?: string }, i: number) => (
-          <a
-            href={`/${category}/${subcategory}/${article.slug}`}
-            class="card block animate-fade-up"
-            data-astro-prefetch="viewport"
-            style={`animation-delay: ${(i + 1) * 40}ms`}
-          >
-            <h2 class="font-medium mb-1 text-foreground" set:html={renderTitle(article.title)} />
-            {article.author && <p class="text-sm text-muted-foreground">{article.author}</p>}
-          </a>
-        ))}
-      </div>
-    ) : (
-      <p class="text-muted-foreground">Inga artiklar i denna underkategori.</p>
-    )}
+    <IndexFilter count={articles.length}>
+      <ArticleList articles={articles.map(({slug, title, author}) => ({
+        href: `/${category}/${subcategory}/${slug}`, title, author
+      }))} />
+    </IndexFilter>
   </PageLayout>
 </BaseLayout>
