@@ -20,7 +20,7 @@ export function CopyButton({ title, category, author, source }: CopyButtonProps)
     if (category) lines.push(`Kategori: ${category}`)
     if (author) lines.push(`Författare: ${author}`)
     if (source) lines.push(`Källa: ${source}`)
-    lines.push('Källa: al-Ibadah.se')
+    lines.push('Källa: al-ibadah.com')
 
     lines.push('', bodyText)
 
