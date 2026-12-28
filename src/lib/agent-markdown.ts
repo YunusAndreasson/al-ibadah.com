@@ -14,6 +14,7 @@ import {
   deriveSubcategoryName,
   getArabicTerm,
 } from '~/lib/content-utils'
+import { pagePath } from '~/lib/page-path'
 
 type Article = CollectionEntry<'articles'>
 
@@ -87,7 +88,7 @@ function withTerm(name: string): string {
 
 function articleLink(article: Article): string {
   const desc = article.data.description ? `: ${article.data.description}` : ''
-  return `- [${article.data.title}](${SITE_URL}/${article.id}.md)${desc}`
+  return `- [${article.data.title}](${SITE_URL}${pagePath(`/${article.id}`).slice(0, -1)}.md)${desc}`
 }
 
 export function renderArticle(article: Article, category: Category, subcategory?: Subcategory) {
@@ -96,7 +97,7 @@ export function renderArticle(article: Article, category: Category, subcategory?
     author && !isNonAuthor(author) && `- Författare: ${author}`,
     source && `- Källa: ${source}`,
     `- Kategori: ${[category.name, subcategory && withTerm(subcategory.name)].filter(Boolean).join(' › ')}`,
-    `- Originalsida: ${SITE_URL}/${article.id}/`,
+    `- Originalsida: ${SITE_URL}${pagePath(`/${article.id}`)}`,
     `- Licens: CC BY 4.0 (${LICENSE_URL})`,
   ].filter(Boolean)
   return [
@@ -142,7 +143,9 @@ export function renderSubcategory(category: Category, subcategory: Subcategory):
 }
 
 export function renderLlmsTxt(categories: Category[]): string {
+  // The biography index has its own entry under Referens.
   const catalog = categories
+    .filter((c) => c.slug !== 'biografier')
     .map((c) => {
       const head = `- [${c.name}](${SITE_URL}/${c.slug}.md)${c.description ? `: ${c.description}` : ''}`
       const subs = c.subcategories.map(
@@ -162,7 +165,7 @@ export function renderLlmsTxt(categories: Category[]): string {
 
 Texterna är översättningar; källan och den lärde anges i varje text. Arabiska termer translittereras konsekvent: ḥ(ح) ṣ(ص) ṭ(ط) ḍ(ض) ẓ(ظ) k̲h(خ) s̲h(ش) t̲h(ث) d̲h(ذ) g̲h(غ), långa vokaler ā ī ū, ´ för ع och ' för ء. Termerna förklaras i ordlistan.
 
-Varje sida finns som Markdown: lägg till \`.md\` på sökvägen (\`/fasta/tarawih/\` → \`/fasta/tarawih.md\`), eller skicka \`Accept: text/markdown\`. Översättningarna är licensierade under CC BY 4.0 (${LICENSE_URL}); ange al-Ibadah och länka till originalsidan.
+Artiklar, kategorier och biografier finns som Markdown. För att läsa en text, lägg till \`.md\` på sökvägen (\`/fasta/nattbon/\` → \`/fasta/nattbon.md\`), eller skicka \`Accept: text/markdown\`. Översättningarna har licensen CC BY 4.0 (${LICENSE_URL}). Ange al-Ibadah och länka till den HTML-sida som anges under Originalsida.
 
 ## Kategorier
 

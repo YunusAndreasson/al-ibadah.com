@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { pagePath } from '~/lib/page-path'
 import { useSearch } from '~/lib/use-search'
 import { SearchIcon, SpinnerIcon } from './icons'
 import { SearchResult } from './SearchResult'
@@ -30,7 +31,8 @@ export function SearchDialog({ open, onClose }: SearchDialogProps) {
     }
   }, [open])
 
-  function navigateTo(path: string) {
+  function navigateTo(target: string) {
+    const path = pagePath(target)
     onClose()
     import('astro:transitions/client')
       .then(({ navigate }) => navigate(path))

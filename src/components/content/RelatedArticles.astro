@@ -1,4 +1,5 @@
 ---
+import { pagePath } from '~/lib/page-path'
 import type { RelatedArticle } from '~/lib/related-articles'
 import ArticleList from './ArticleList.astro'
 
@@ -15,5 +16,5 @@ const { articles, topic } = Astro.props
       <ArticleList articles={articles} />
     </>
   )}
-  <a class="topic-return" href={topic.href}>Tillbaka till {topic.name} →</a>
+  <a class="topic-return" href={pagePath(topic.href)}>Tillbaka till {topic.name} →</a>
 </section>

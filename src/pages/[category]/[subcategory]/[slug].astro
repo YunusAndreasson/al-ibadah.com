@@ -4,6 +4,7 @@ import ArticleRenderer from '~/components/content/ArticleRenderer.astro'
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro'
 import PageLayout from '~/components/layout/PageLayout.astro'
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import { articleMetadata } from '~/lib/article-metadata'
 import { CATEGORY_NAMES, deriveSubcategoryName } from '~/lib/content-utils'
 import { lastmodFor } from '~/lib/git-lastmod'
 import { getRelatedArticles, type RelatedArticle } from '~/lib/related-articles'
@@ -16,23 +17,29 @@ import {
 
 export async function getStaticPaths() {
   const articles: CollectionEntry<'articles'>[] = await getCollection('articles')
+  const metadata = articleMetadata(articles)
   const subcategoryArticles = articles.filter((a) => a.id.split('/').length === 3)
   return subcategoryArticles.map((article) => {
     const [category, subcategory, slug] = article.id.split('/')
     return {
       params: { category, subcategory, slug },
-      props: { article, relatedArticles: getRelatedArticles(article.id, articles) },
+      props: {
+        article,
+        metadata: metadata(article),
+        relatedArticles: getRelatedArticles(article.id, articles),
+      },
     }
   })
 }
 
 interface Props {
+  metadata: { title: string; description?: string }
   article: CollectionEntry<'articles'>
   relatedArticles: RelatedArticle[]
 }
 
 const { category, subcategory, slug } = Astro.params
-const { article, relatedArticles } = Astro.props
+const { article, metadata, relatedArticles } = Astro.props
 const { Content } = await render(article)
 const categoryName = CATEGORY_NAMES[category!] || category
 const subcategoryName = deriveSubcategoryName(article.data.categories, subcategory!)
@@ -68,8 +75,8 @@ const jsonLd = [buildBreadcrumbSchema(breadcrumbItems), articleSchema]
 ---
 
 <BaseLayout
-  title={`${article.data.title} - al-Ibadah`}
-  description={article.data.description}
+  title={metadata.title}
+  description={metadata.description}
   article
   author={article.data.author}
   jsonLd={jsonLd}

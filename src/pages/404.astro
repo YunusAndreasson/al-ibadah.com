@@ -2,6 +2,7 @@
 import PageLayout from '~/components/layout/PageLayout.astro'
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import { CATEGORY_NAMES } from '~/lib/content-utils'
+import { pagePath } from '~/lib/page-path'
 ---
 
 <BaseLayout title="Sidan hittades inte - al-Ibadah">
@@ -17,7 +18,7 @@ import { CATEGORY_NAMES } from '~/lib/content-utils'
         <h2 class="text-lg font-semibold text-foreground mb-4 text-center">Kategorier</h2>
         <div class="grid grid-cols-2 gap-3">
           {Object.entries(CATEGORY_NAMES).map(([slug, name]) => (
-            <a href={`/${slug}`} class="card text-center py-3">
+            <a href={pagePath(`/${slug}`)} class="card text-center py-3">
               {name}
             </a>
           ))}

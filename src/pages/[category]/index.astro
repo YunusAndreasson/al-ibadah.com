@@ -7,6 +7,7 @@ import IndexFilter from '~/components/ui/IndexFilter.astro'
 import SubcategoryName from '~/components/ui/SubcategoryName.astro'
 import BaseLayout from '~/layouts/BaseLayout.astro'
 import { CATEGORY_DESCRIPTIONS, CATEGORY_NAMES, deriveSubcategoryName } from '~/lib/content-utils'
+import { pagePath } from '~/lib/page-path'
 import { buildBreadcrumbSchema, buildCollectionPageSchema } from '~/lib/structured-data'
 
 export async function getStaticPaths() {
@@ -101,7 +102,7 @@ const jsonLd = [
           <ul>
             {subcategories.map(sub => (
               <li data-entry>
-                <a href={`/${category}/${sub.slug}`} class="subject-row">
+                <a href={pagePath(`/${category}/${sub.slug}`)} class="subject-row">
                   <SubcategoryName name={sub.name} />
                   <span class="count">{sub.articleCount}<span class="sr-only"> utlåtanden</span></span>
                 </a>

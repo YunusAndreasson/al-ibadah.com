@@ -2,6 +2,7 @@
 import { MobileMenu } from '~/components/ui/MobileMenu'
 import { SearchIsland } from '~/components/ui/SearchIsland'
 import { ThemeToggle } from '~/components/ui/ThemeToggle'
+import { pagePath } from '~/lib/page-path'
 
 const navLinks = [
   { href: '/troslara', label: 'Troslära' },
@@ -36,7 +37,7 @@ const currentPath = Astro.url.pathname
     <nav class="hidden md:flex items-center gap-1" aria-label="Huvudnavigering">
       {navLinks.map((link) => (
         <a
-          href={link.href}
+          href={pagePath(link.href)}
           class:list={['nav-link text-sm font-medium px-2.5 py-1.5 rounded-lg hover-bg', { active: currentPath.startsWith(link.href) }]}
         >
           {link.label}

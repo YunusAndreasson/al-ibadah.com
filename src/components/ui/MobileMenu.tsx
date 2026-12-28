@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
+import { pagePath } from '~/lib/page-path'
 
 interface NavLink {
   href: string
@@ -102,7 +103,7 @@ export function MobileMenu({ navLinks, footerLinks, currentPath }: MobileMenuPro
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
-                    href={link.href}
+                    href={pagePath(link.href)}
                     className={`nav-link block px-3 py-2.5 rounded-lg hover-bg ${
                       currentPath.startsWith(link.href) ? 'active bg-muted' : ''
                     }`}
@@ -119,7 +120,7 @@ export function MobileMenu({ navLinks, footerLinks, currentPath }: MobileMenuPro
                 {footerLinks.map((link) => (
                   <li key={link.href}>
                     <a
-                      href={link.href}
+                      href={pagePath(link.href)}
                       className="nav-link text-xs text-subtle-foreground"
                       onClick={() => setMenuOpen(false)}
                     >

@@ -2,6 +2,7 @@
 import Breadcrumbs from '~/components/layout/Breadcrumbs.astro'
 import PageLayout from '~/components/layout/PageLayout.astro'
 import BaseLayout from '~/layouts/BaseLayout.astro'
+import { pagePath } from '~/lib/page-path'
 
 const scholars = [
   {
@@ -31,7 +32,7 @@ const scholars = [
 ]
 ---
 
-<BaseLayout title="Biografier - al-Ibadah" markdownPath="/biografier.md">
+<BaseLayout description="Läs om de lärda bakom al-Ibadahs texter och hitta deras biografier på svenska." title="Biografier - al-Ibadah" markdownPath="/biografier.md">
   <PageLayout>
     <Breadcrumbs items={[{ label: 'Hem', href: '/' }]} />
 
@@ -44,7 +45,7 @@ const scholars = [
     <div class="grid gap-3">
       {scholars.map((scholar) => (
         <a
-          href={`/biografier/${scholar.slug}`}
+          href={pagePath(`/biografier/${scholar.slug}`)}
           class="card flex items-center"
         >
           <span class="font-medium text-foreground">{scholar.name}</span>

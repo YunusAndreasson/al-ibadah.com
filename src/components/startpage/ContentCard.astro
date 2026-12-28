@@ -1,6 +1,7 @@
 ---
 import type { CompactArticle } from '~/lib/content-selection/types'
 import { stripMarkdown } from '~/lib/markdown'
+import { pagePath } from '~/lib/page-path'
 
 interface Props {
   article: CompactArticle
@@ -17,7 +18,7 @@ const description = featured
 ---
 
 <a
-  href={`/${article.id}`}
+  href={pagePath(`/${article.id}`)}
   class:list={['card flex flex-col', { 'sm:col-span-2': featured }]}
 >
   <h3

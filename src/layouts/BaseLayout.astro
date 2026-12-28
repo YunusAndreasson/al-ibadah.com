@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions'
+import { pagePath } from '~/lib/page-path'
 // Self-hosted, glyph-subset Inter + Source Serif 4 (see scripts/subset-fonts.py).
 // Replaces the full @fontsource subsets (~314 KB → ~137 KB).
 import '~/styles/fonts.css'
@@ -33,7 +34,7 @@ const {
   markdownPath,
 } = Astro.props
 
-const canonicalURL = new URL(Astro.url.pathname, Astro.site)
+const canonicalURL = new URL(pagePath(Astro.url.pathname), Astro.site)
 const ogImageURL = new URL('/og-image.png', Astro.site)
 ---
 
@@ -61,7 +62,7 @@ const ogImageURL = new URL('/og-image.png', Astro.site)
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="al-Ibadah" href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <link rel="help" type="text/plain" href="/llms.txt" />
+    <link rel="describedby" type="text/plain" href="/llms.txt" />
     {markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
 
     <meta name="theme-color" id="theme-color" content="#f9f4ee" />

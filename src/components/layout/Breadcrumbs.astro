@@ -1,4 +1,5 @@
 ---
+import { pagePath } from '~/lib/page-path'
 import { renderTitle } from '~/lib/render-title'
 
 interface BreadcrumbItem {
@@ -23,7 +24,7 @@ const { items } = Astro.props
           </span>
         )}
         {item.href ? (
-          <a href={item.href} class="nav-link" set:html={renderTitle(item.label)} />
+          <a href={pagePath(item.href)} class="nav-link" set:html={renderTitle(item.label)} />
         ) : (
           <span
             class="text-foreground font-medium truncate max-w-[160px] sm:max-w-[280px]"

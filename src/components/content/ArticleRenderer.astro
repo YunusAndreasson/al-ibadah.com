@@ -3,6 +3,7 @@ import RelatedArticles from '~/components/content/RelatedArticles.astro'
 import { CopyButton } from '~/components/ui/CopyButton'
 import { ShareButton } from '~/components/ui/ShareButton'
 import { bioHrefForAuthor } from '~/data/authors'
+import { pagePath } from '~/lib/page-path'
 import type { RelatedArticle } from '~/lib/related-articles'
 import { renderTitle } from '~/lib/render-title'
 
@@ -29,7 +30,7 @@ const authorHref = bioHrefForAuthor(author)
       <div class="space-y-1 mb-1 leading-normal text-pretty">
         {author && (
           <p class="text-[0.9375rem] font-medium">
-            {authorHref ? <a href={authorHref} class="hover:underline">{author}</a> : author}
+            {authorHref ? <a href={pagePath(authorHref)} class="hover:underline">{author}</a> : author}
           </p>
         )}
         {source && <p class="text-[0.8125rem] text-muted-foreground">{source}</p>}

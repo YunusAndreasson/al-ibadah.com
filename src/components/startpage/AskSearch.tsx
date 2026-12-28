@@ -1,8 +1,8 @@
 import type { ComponentChildren } from 'preact'
 import { useRef, useState } from 'preact/hooks'
 import { SearchIcon, SpinnerIcon } from '~/components/ui/icons'
-
 import { SearchResult } from '~/components/ui/SearchResult'
+import { pagePath } from '~/lib/page-path'
 import { useSearch } from '~/lib/use-search'
 
 interface AskSearchProps {
@@ -18,7 +18,8 @@ const EXAMPLES = [
   'Glömska under bönen',
 ]
 
-function navigateTo(path: string) {
+function navigateTo(target: string) {
+  const path = pagePath(target)
   import('astro:transitions/client')
     .then(({ navigate }) => navigate(path))
     .catch(() => {
@@ -139,7 +140,7 @@ export function AskSearch({ children }: AskSearchProps) {
             {answer && (
               <article className="answer-preview">
                 <h2 className="section-label mb-3">Ur texten</h2>
-                <a href={answer.path} className="entry-title">
+                <a href={pagePath(answer.path)} className="entry-title">
                   {answer.title}
                 </a>
                 <p className="byline">
@@ -165,7 +166,7 @@ export function AskSearch({ children }: AskSearchProps) {
                   )}
                 </blockquote>
                 <p className="byline">Ordagrant utdrag ur ett publicerat utlåtande, valt med AI.</p>
-                <a className="topic-return" href={answer.path}>
+                <a className="topic-return" href={pagePath(answer.path)}>
                   Läs hela utlåtandet →
                 </a>
               </article>
@@ -179,7 +180,7 @@ export function AskSearch({ children }: AskSearchProps) {
                   <section key={label} className="mt-8">
                     <h2 className="section-label mb-3">{label}</h2>
                     {items.map((item) => (
-                      <a key={item.path} href={item.path} className="reading-row">
+                      <a key={item.path} href={pagePath(item.path)} className="reading-row">
                         <SearchResult item={item} query={trimmed} />
                       </a>
                     ))}

@@ -1,4 +1,5 @@
 import { type AuthorEntity, findAuthorEntity, isNonAuthor } from '~/data/authors'
+import { pagePath } from '~/lib/page-path'
 
 const SITE_URL = 'https://al-ibadah.com'
 const SITE_NAME = 'al-Ibadah'
@@ -97,7 +98,7 @@ export function buildBreadcrumbSchema(items: Array<{ label: string; href: string
       '@type': 'ListItem',
       position: i + 1,
       name: item.label,
-      item: `${SITE_URL}${item.href}`,
+      item: `${SITE_URL}${pagePath(item.href)}`,
     })),
   }
 }
@@ -119,7 +120,7 @@ export function buildArticleSchema(opts: ArticleOpts) {
     '@type': 'Article',
     headline: opts.title,
     ...(opts.description && { description: opts.description }),
-    url: `${SITE_URL}${opts.url}`,
+    url: `${SITE_URL}${pagePath(opts.url)}`,
     inLanguage: 'sv',
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
     publisher: PUBLISHER,
@@ -149,7 +150,7 @@ export function buildFAQPageSchema(opts: FAQPageOpts) {
     '@type': 'FAQPage',
     name: opts.title,
     ...(opts.description && { description: opts.description }),
-    url: `${SITE_URL}${opts.url}`,
+    url: `${SITE_URL}${pagePath(opts.url)}`,
     inLanguage: 'sv',
     publisher: PUBLISHER,
     mainEntity: [
@@ -182,7 +183,7 @@ export function buildCollectionPageSchema(opts: CollectionPageOpts) {
     '@type': 'CollectionPage',
     name: opts.title,
     ...(opts.description && { description: opts.description }),
-    url: `${SITE_URL}${opts.url}`,
+    url: `${SITE_URL}${pagePath(opts.url)}`,
     inLanguage: 'sv',
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: SITE_URL },
     numberOfItems: opts.itemCount,
