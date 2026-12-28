@@ -35,3 +35,5 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
+# Output of an earlier build tool; old checkouts still have the folder
+.output/
