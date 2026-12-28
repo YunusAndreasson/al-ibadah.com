@@ -9,17 +9,9 @@
  *
  */
 
-import type { Emphasis, Parent, Root, Text } from 'mdast'
+import type { Emphasis, Html, Parent, Root, Text } from 'mdast'
 import { visit } from 'unist-util-visit'
 import { findGlossaryTerm, type GlossaryTerm, glossary } from '../src/data/glossary.js'
-
-interface EmphasisData {
-  hName?: string
-  hProperties?: {
-    className?: string[]
-    'data-definition'?: string
-  }
-}
 
 // Build a regex pattern for Swedish terms only (non-italic matching)
 // Use lookbehind/lookahead instead of \b since Swedish chars (åäö) don't work with \b
@@ -53,19 +45,17 @@ export function remarkGlossaryTerms() {
       const child = node.children[0]
       if (child.type !== 'text') return
 
-      const text = (child as Text).value
-      const glossaryTerm = findGlossaryTerm(text)
+      const glossaryTerm = findGlossaryTerm(child.value)
 
       if (glossaryTerm) {
         // Transform to HTML with data attribute
-        const nodeData: EmphasisData = {
+        node.data = {
           hName: 'em',
           hProperties: {
             className: ['glossary-term'],
             'data-definition': glossaryTerm.definition,
           },
         }
-        ;(node as Emphasis & { data?: EmphasisData }).data = nodeData
       }
     })
 
@@ -103,7 +93,7 @@ export function remarkGlossaryTerms() {
       if (matches.length === 0) return
 
       // Build new nodes: mix of text and html
-      const newNodes: Array<Text | { type: 'html'; value: string }> = []
+      const newNodes: Array<Text | Html> = []
       let lastEnd = 0
 
       for (const m of matches) {
