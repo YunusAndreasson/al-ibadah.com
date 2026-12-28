@@ -4,8 +4,8 @@
  * category header is prepended to every file so the AI Search retriever gets
  * extra context for each chunk.
  *
- * The output is meant to be uploaded to the R2 bucket that backs the AI Search
- * instance (see `pnpm upload:r2`). AI Search then chunks, embeds and indexes it.
+ * `pnpm upload:items` uploads the output to the AI Search instance's built-in
+ * storage. AI Search then chunks, embeds and indexes it.
  *
  * Run with: pnpm export:r2
  */

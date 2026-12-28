@@ -10,14 +10,11 @@
     "includes": [
       "**",
       "!**/node_modules",
-      "!**/.output",
       "!**/dist",
-      "!**/src/generated",
       "!**/src/data/legacy-redirects.ts",
       "!**/.wrangler",
       "!**/*.md",
-      "!**/*.css",
-      "!**/routeTree.gen.ts"
+      "!**/*.css"
     ]
   },
   "css": {
