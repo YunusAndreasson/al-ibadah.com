@@ -1,4 +1,4 @@
-# Lint, unused code, type check, content validation and the full build, on
+# Lint, unused code, type check, tests, content validation and the full build, on
 # every push to master and every pull request. Deploys stay manual
 # (`pnpm deploy`, see README §Deploy).
 name: verify

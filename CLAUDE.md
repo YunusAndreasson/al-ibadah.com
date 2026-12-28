@@ -17,14 +17,13 @@ pnpm lint:fix         # Biome check --write
 pnpm extract:glossary # Regenerate src/data/glossary.ts from content + italicized-terms.json
 pnpm validate         # Validate frontmatter and markdown structure
 pnpm validate:terms   # Validate Arabic transliteration consistency
+pnpm test             # Unit tests in tests/ (node:test through tsx)
 pnpm knip             # Unused files, exports and dependencies
-pnpm verify           # lint + knip + typecheck + build (full check — run before finishing; CI runs it)
+pnpm verify           # lint + knip + typecheck + glossary check + tests + build (run before finishing; CI runs it)
 pnpm pdf              # dist/samlingsvolym.pdf via Typst (needs `typst`)
 pnpm og:image         # public/og-image.png from scripts/og-image.html (needs Chrome/Chromium)
 pnpm deploy           # Build + PDFs + wrangler pages deploy (see Deploy)
 ```
-
-There are no tests. Validation is done via `pnpm validate` and `pnpm validate:terms` (both run automatically during `pnpm build`).
 
 ## Deploy
 
@@ -56,8 +55,6 @@ Three-tier data flow:
 1. `src/data/italicized-terms.json` — Canonical source of truth for all terms with transliterations and definitions
 2. `scripts/extract-glossary-definitions.ts` — Merges JSON with footnote definitions extracted from content
 3. `src/data/glossary.ts` — **Auto-generated** (do not edit manually), consumed by the remark plugin
-
-After modifying `italicized-terms.json` or content footnotes, run `pnpm extract:glossary` to regenerate.
 
 ### Homepage Content Selection
 
@@ -123,5 +120,4 @@ Tailwind CSS 4 via Vite plugin. Design tokens (colors, fonts) defined in `src/st
 ## Dependency constraints
 
 - **TypeScript stays on 6.x.** `astro check` (in `pnpm typecheck`) needs TypeScript's JS API, which the native TS 7 compiler doesn't ship; Dependabot ignores the major.
-- **`pnpm-workspace.yaml` `packageExtensions`** gives `@astrojs/astro2tsx` the `@emnapi/runtime` matching its pinned `@emnapi/core`. Without it pnpm picks a 2.0 beta runtime and `astro check` fails as "@astrojs/check not installed".
 - **`compressHTML`** is left at Astro 7's `'jsx'` default: it renders the same text as Astro 6 did. `true` adds visible spaces (e.g. before `.arabic-inline` subtitles).

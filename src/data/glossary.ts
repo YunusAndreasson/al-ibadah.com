@@ -1,5 +1,5 @@
 // Auto-generated glossary data - DO NOT EDIT MANUALLY
-// Generated at: 2026-02-08T15:34:54.638Z
+// Generated at: 2026-12-28T02:50:39.356Z
 // Run: pnpm tsx scripts/extract-glossary-definitions.ts
 
 import { normalizeArabic } from '../lib/normalize-arabic'
@@ -794,7 +794,7 @@ export const glossary: Record<string, GlossaryTerm> = {
   'ṭawāf ul-ifāḍah': {
     canonical: 'ṭawāf ul-ifāḍah',
     variants: ['ṭawāf ul-ifād̲hah', 'ṭawāful-ifāḍah'],
-    definition: 'Den sju långa rundar vandringen runt Kabah.',
+    definition: 'Den sju varv långa rundvandringen runt Kabah.',
     category: 'hajjTerms',
   },
   'ṭawāf ul-wadā´': {
@@ -806,7 +806,7 @@ export const glossary: Record<string, GlossaryTerm> = {
   'ṭawāf uz-ziyārah': {
     canonical: 'ṭawāf uz-ziyārah',
     variants: [],
-    definition: 'Den sju långa rundar vandringen runt Kabah.',
+    definition: 'Den sju varv långa rundvandringen runt Kabah.',
     category: 'hajjTerms',
   },
   tawakkul: {

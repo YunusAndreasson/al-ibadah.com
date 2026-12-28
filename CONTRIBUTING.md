@@ -33,14 +33,15 @@ You need Node 22.23 or newer and pnpm 11 (the exact version is pinned in
 ```sh
 pnpm install
 pnpm dev       # http://localhost:4321
-pnpm verify    # lint, unused code, type check, content validation and the build
+pnpm verify    # lint, unused code, type check, tests, content validation and the build
 ```
 
 Before a pull request:
 
 - `pnpm verify` passes. CI runs the same command.
 - For a change to `src/data/italicized-terms.json` or to footnotes, run
-  `pnpm extract:glossary` and commit the regenerated `src/data/glossary.ts`.
+  `pnpm extract:glossary` and commit the regenerated `src/data/glossary.ts`;
+  `pnpm verify` fails if it is out of date.
 - One change per pull request. Commit subjects follow the repository's style:
   short, in Swedish, optionally prefixed with the area (`SEO: …`,
   `Footer: …`).

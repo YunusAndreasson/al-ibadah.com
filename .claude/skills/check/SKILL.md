@@ -1,6 +1,6 @@
 ---
 name: check
-description: Run all project quality checks — lint, typecheck, content validation, term validation, and markdown lint. Use after making code or content changes to verify everything is correct.
+description: Run all project quality checks — lint, typecheck, content, term and glossary validation, markdown lint, unused code, and tests. Use after making code or content changes to verify everything is correct.
 allowed-tools: Bash
 ---
 
@@ -12,8 +12,10 @@ Run these checks **in order**:
 2. **Typecheck** — `pnpm typecheck`
 3. **Validate content** — `pnpm validate`
 4. **Validate terms** — `pnpm validate:terms`
-5. **Markdown lint** — `npx markdownlint-cli2 "content/**/*.md"`
-6. **Unused code** — `pnpm knip`
+5. **Validate glossary** — `pnpm validate:glossary`
+6. **Markdown lint** — `npx markdownlint-cli2 "content/**/*.md"`
+7. **Unused code** — `pnpm knip`
+8. **Tests** — `pnpm test`
 
 ## Rules
 
