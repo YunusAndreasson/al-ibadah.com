@@ -2,10 +2,11 @@ allowBuilds:
   esbuild: true
   sharp: true
   workerd: true
-packageExtensions:
-  # astro2tsx (behind `astro check`) pins @emnapi/core but leaves @emnapi/runtime to
-  # a peer range that admits 2.0 prereleases, so pnpm pairs core 1.x with runtime
-  # 2.0-beta and the WASM module fails to load. Give it the matching runtime.
-  "@astrojs/astro2tsx@0.1.3":
-    dependencies:
-      "@emnapi/runtime": 1.11.3
+# Security fixes that exist only a major above what the parents ask for: css-select 7
+# brings domutils 4.1 and css-what 8.1. svgo (through Astro) and node-html-parser
+# (through @preact/preset-vite's prerender plugin, which this site doesn't turn on)
+# still ask for older ones. Under css-select 7, node-html-parser's closest() throws;
+# the plugin never calls it. Remove both once their own ranges reach these versions.
+overrides:
+  css-select: ^7.0.0
+  svgo>css-what: ^8.1.0

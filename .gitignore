@@ -2,7 +2,6 @@
 node_modules/
 
 # Build output
-.output/
 dist/
 dist-r2/
 
@@ -11,9 +10,6 @@ dist-r2/
 
 # Vite
 *.local
-
-# Generated files
-src/generated/
 
 # Cloudflare
 .wrangler/
@@ -39,3 +35,5 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
+# Output of an earlier build tool; old checkouts still have the folder
+.output/

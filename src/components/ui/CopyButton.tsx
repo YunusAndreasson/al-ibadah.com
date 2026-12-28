@@ -29,10 +29,9 @@ export function CopyButton({ title, category, author, source }: CopyButtonProps)
   }, [title, category, author, source])
 
   useEffect(() => {
-    if (copied) {
-      const timeout = setTimeout(() => setCopied(false), 2000)
-      return () => clearTimeout(timeout)
-    }
+    if (!copied) return
+    const timeout = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(timeout)
   }, [copied])
 
   return (

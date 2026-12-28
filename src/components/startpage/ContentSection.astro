@@ -16,11 +16,11 @@ const { section, index = 0 } = Astro.props
       class="mb-12 animate-fade-up"
       style={`animation-delay: ${(index + 1) * 60}ms`}
     >
-      <header class="mb-5 flex items-baseline gap-3 flex-wrap">
+      <header class="mb-3.5 flex items-baseline gap-2.5 flex-wrap">
         <h2 class="section-label">{section.titleSv}</h2>
         {section.isUpcoming && section.daysUntil !== undefined && (
-          <span class="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded">
-            om ~{section.daysUntil} {section.daysUntil === 1 ? 'dag' : 'dagar'}
+          <span class="text-[0.8125rem] text-muted-foreground">
+            om cirka {section.daysUntil} {section.daysUntil === 1 ? 'dag' : 'dagar'}
           </span>
         )}
       </header>

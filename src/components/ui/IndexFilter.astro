@@ -1,0 +1,46 @@
+---
+interface Props {
+  count: number
+}
+---
+<index-filter class="block">
+  {Astro.props.count >= 20 && (
+    <div hidden class="mb-6">
+      <label class="section-label block mb-2" for="list-filter">Filtrera listan</label>
+      <input id="list-filter" type="search" class="search-input" placeholder="Skriv ett ord…" />
+      <p class="byline" role="status"></p>
+    </div>
+  )}
+  <slot />
+</index-filter>
+
+<script>
+  import { normalizeArabic } from '~/lib/normalize-arabic'
+
+  class IndexFilter extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input')
+      const status = this.querySelector('[role=status]')
+      if (!input || !status) return
+      const entries = Array.from(this.querySelectorAll<HTMLElement>('[data-entry]'), row => ({
+        row, text: normalizeArabic(row.textContent ?? '')
+      }))
+      input.parentElement!.hidden = false
+      const filter = () => {
+        const query = normalizeArabic(input.value.trim())
+        let visible = 0
+        for (const {row, text} of entries) {
+          row.hidden = !text.includes(query)
+          if (!row.hidden) visible++
+        }
+        for (const group of this.querySelectorAll<HTMLElement>('[data-group]')) {
+          group.hidden = !group.querySelector('[data-entry]:not([hidden])')
+        }
+        status.textContent = query ? (visible ? `Visar ${visible} av ${entries.length}` : 'Inga träffar. Prova ett annat ord.') : ''
+      }
+      input.oninput = filter
+      filter()
+    }
+  }
+  customElements.define('index-filter', IndexFilter)
+</script>
