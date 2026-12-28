@@ -6,11 +6,13 @@
 // Constants, never arguments: the one Worker this site may replace, and the one domain it serves.
 export const WORKER = 'al-ibadah-site'
 export const DOMAIN = 'al-ibadah.com'
+const ROUTE = { type: 'fetch', pattern: `${DOMAIN}/*`, zone: DOMAIN }
 const ENTRYPOINT = './src/worker/index.ts'
 
 /**
  * `beside`: a copy on workers.dev, next to the live site and out of search engines.
- * `live`: on al-ibadah.com and nowhere else. Publishing it the first time moves the domain here.
+ * `live`: on al-ibadah.com and nowhere else, through a route on the zone. A custom domain would need
+ * the domain's DNS record gone first, and for up to half an hour some visitors couldn't find the site.
  */
 export type Shape = 'beside' | 'live'
 
@@ -47,7 +49,7 @@ export function shapeOf(exported: unknown): Shape {
   if (worker.name !== WORKER) {
     fail(`${file} names "${worker.name}". Only ${WORKER} may ship from here.`)
   }
-  // Other Workers come in as further keys of the config; routes, schedules and logs of the Worker.
+  // Other Workers come in as further keys of the config; domains, schedules and logs of the Worker.
   only(config, ['worker'], file)
   only(
     worker,
@@ -57,7 +59,7 @@ export function shapeOf(exported: unknown): Shape {
       'entrypoint',
       'assets',
       'env',
-      'domains',
+      'triggers',
       'workersDev',
       'previewUrls',
     ],
@@ -77,10 +79,10 @@ export function shapeOf(exported: unknown): Shape {
   }
 
   if (worker.previewUrls !== false) fail(`${file} must keep preview URLs off.`)
-  if (!('domains' in worker) && worker.workersDev === true) return 'beside'
-  if (same(worker.domains, [DOMAIN]) && worker.workersDev === false) return 'live'
+  if (!('triggers' in worker) && worker.workersDev === true) return 'beside'
+  if (same(worker.triggers, [ROUTE]) && worker.workersDev === false) return 'live'
   fail(
-    `${file} must have one of two shapes: no \`domains\` and \`workersDev: true\`, or \`domains: ['${DOMAIN}']\` and \`workersDev: false\`.`
+    `${file} must have one of two shapes: no \`triggers\` and \`workersDev: true\`, or the one route \`${ROUTE.pattern}\` and \`workersDev: false\`.`
   )
 }
 

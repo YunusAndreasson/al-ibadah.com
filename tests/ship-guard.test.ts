@@ -5,9 +5,10 @@ import config from '../cloudflare.config'
 import { checkBuildSettings, ShipError, shapeOf } from '../scripts/ship-guard'
 import build from '../wrangler.config'
 
-const { domains: _, ...worker } = { domains: undefined, ...config.worker }
+const { triggers: _, ...worker } = config.worker as typeof config.worker & { triggers?: unknown }
+const route = (pattern: string) => triggers.fetch({ pattern, zone: 'al-ibadah.com' })
 const beside = { worker: { ...worker, workersDev: true } }
-const live = { worker: { ...worker, domains: ['al-ibadah.com'], workersDev: false } }
+const live = { worker: { ...worker, triggers: [route('al-ibadah.com/*')], workersDev: false } }
 
 test('the config in the repo has one of the two shapes that may ship', () => {
   assert.ok(['beside', 'live'].includes(shapeOf(config)))
@@ -20,24 +21,27 @@ test('every other config is refused, with the reason', () => {
   const change = (base: { worker: object }, extra: object) => ({
     worker: { ...base.worker, ...extra },
   })
-  const { worker: noDomain } = change(live, {}) as { worker: { domains?: string[] } }
-  delete noDomain.domains
+  const { worker: noRoute } = change(live, {}) as { worker: { triggers?: unknown[] } }
+  delete noRoute.triggers
 
   const refused: [string, unknown, RegExp][] = [
     ['another Worker', change(beside, { name: 'openarabic-site' }), /names "openarabic-site"/],
-    ['another domain', change(live, { domains: ['example.com'] }), /two shapes/],
-    ['a second domain', change(live, { domains: ['al-ibadah.com', 'example.com'] }), /two shapes/],
-    ['www', change(live, { domains: ['al-ibadah.com', 'www.al-ibadah.com'] }), /two shapes/],
-    ['an empty domain list', change(live, { domains: [] }), /two shapes/],
-    ['no domain and no workers.dev', { worker: noDomain }, /two shapes/],
-    ['the domain and workers.dev', change(live, { workersDev: true }), /two shapes/],
+    ['another domain', change(live, { triggers: [route('example.com/*')] }), /two shapes/],
+    ['www too', change(live, { triggers: [route('*al-ibadah.com/*')] }), /two shapes/],
+    ['a part of the site', change(live, { triggers: [route('al-ibadah.com/om/*')] }), /two shapes/],
+    [
+      'a schedule',
+      change(live, {
+        triggers: [route('al-ibadah.com/*'), triggers.scheduled({ schedule: '0 * * * *' })],
+      }),
+      /two shapes/,
+    ],
+    ['an empty list of routes', change(live, { triggers: [] }), /two shapes/],
+    ['no route and no workers.dev', { worker: noRoute }, /two shapes/],
+    ['the route and workers.dev', change(live, { workersDev: true }), /two shapes/],
     ['workers.dev left to its default', change(beside, { workersDev: undefined }), /two shapes/],
     ['preview URLs', change(beside, { previewUrls: true }), /preview URLs/],
-    [
-      'a route',
-      change(live, { triggers: [triggers.fetch({ pattern: 'al-ibadah.com/*' } as never)] }),
-      /also sets triggers/,
-    ],
+    ['a custom domain', change(live, { domains: ['al-ibadah.com'] }), /also sets domains/],
     ['logs', change(beside, { observability: { enabled: true } }), /also sets observability/],
     ['a container', { ...beside, containers: [] }, /also sets containers/],
     ['a function', () => beside, /plain object/],

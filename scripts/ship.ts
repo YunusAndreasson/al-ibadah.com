@@ -2,8 +2,7 @@
  * `pnpm ship`: builds the site and the PDF, then runs this, which publishes dist/ and the Worker
  * as `al-ibadah-site` (cloudflare.config.ts), checks that Cloudflare serves exactly this build,
  * and goes back to the previous version if it doesn't. It uses cf's login, or
- * CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and it asks nothing, so it needs no terminal. The
- * first publish in the live shape takes the domain from Cloudflare Pages, also without a question.
+ * CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, and it asks nothing, so it needs no terminal.
  *
  * `pnpm ship:dry`: everything except the upload. cf bundles and validates, then Cloudflare's own
  * local server serves the same files and Worker, and the same checks run against it. That server
@@ -185,7 +184,7 @@ async function wwwNote(): Promise<string | undefined> {
 
 /**
  * cf without a terminal, also when this script has one, so that it does the same thing
- * everywhere. On a terminal it would stop to ask before it takes the domain from Pages.
+ * everywhere. On a terminal it can stop to ask.
  */
 const cf = (args: string[], env: NodeJS.ProcessEnv = {}) =>
   spawnSync(bin('cf'), args, {
@@ -360,7 +359,9 @@ function commitMessage(): string {
 function originOf(targets: string[], shape: Shape): string | undefined {
   if (targets.length !== 1) return undefined
   if (shape === 'live') {
-    return /^(https:\/\/)?al-ibadah\.com( \(custom domain\))?$/.test(targets[0]) ? LIVE : undefined
+    return /^al-ibadah\.com\/\*( \(zone name: al-ibadah\.com\))?$/.test(targets[0])
+      ? LIVE
+      : undefined
   }
   return new RegExp(`^https://${WORKER}\\.[\\w-]+\\.workers\\.dev$`).test(targets[0])
     ? targets[0]

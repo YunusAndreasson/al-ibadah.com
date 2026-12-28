@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from 'cf/config'
+import { bindings, defineConfig, triggers } from 'cf/config'
 
 // A plain object, never a function: scripts/ship.ts has to see the one config that ships, and it
 // refuses every setting it doesn't know. wrangler.config.ts holds the build settings.
@@ -52,10 +52,12 @@ export default defineConfig({
     // No `observability`: a log line holds the visitor's search question, and the site promises
     // not to keep personal data.
 
-    // Beside the live site: only on workers.dev, out of search engines. The live shape is
-    //   domains: ['al-ibadah.com'], workersDev: false, previewUrls: false
-    // and publishing it moves the domain here. The ship script takes these two and no other.
-    workersDev: true,
+    // The site's one address, moved here from Cloudflare Pages on 2026-12-28. A route and no
+    // `domains`, because a custom domain needs the DNS record gone first (scripts/ship-guard.ts).
+    // The zone keeps a proxied record for the domain, or the route gets no traffic. www is a
+    // redirect rule on the zone.
+    triggers: [triggers.fetch({ pattern: 'al-ibadah.com/*', zone: 'al-ibadah.com' })],
+    workersDev: false,
     previewUrls: false,
   },
 })

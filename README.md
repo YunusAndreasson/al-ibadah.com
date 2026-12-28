@@ -141,10 +141,10 @@ there is no deploy from CI.
 `cloudflare.config.ts` says what is published where, in one of two shapes. The
 script refuses every other:
 
-- **beside**: no `domains`, `workersDev: true`. A copy on workers.dev that search
+- **beside**: no `triggers`, `workersDev: true`. A copy on workers.dev that search
   engines are told to skip.
-- **live**: `domains: ['al-ibadah.com']`, `workersDev: false`. The first publish in
-  this shape moves the domain to the Worker, from wherever it is, without asking.
+- **live**: the route `al-ibadah.com/*`, `workersDev: false`. The zone's DNS record for
+  the domain has to be proxied. Where it points doesn't matter: the Worker answers first.
 
 `www.al-ibadah.com` isn't on the Worker. A redirect rule on the Cloudflare zone
 sends it to the bare domain, with the path and the query kept:

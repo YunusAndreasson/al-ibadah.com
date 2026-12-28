@@ -34,7 +34,8 @@ check of what is served, rollback if the check fails. CI only verifies (`.github
 Ask the owner before every publish. Requires `cf auth login` or `CLOUDFLARE_API_TOKEN`.
 
 - `cloudflare.config.ts` has one of two shapes, and `scripts/ship-guard.ts` refuses every other: *beside* (workers.dev only,
-  noindex) and *live* (al-ibadah.com only). **The first publish in the live shape moves the domain from Pages.**
+  noindex) and *live* (al-ibadah.com only). Live is the route `al-ibadah.com/*`, not a custom domain, and needs a
+  proxied DNS record on the zone.
 - `www` isn't on the Worker: a redirect rule on the Cloudflare zone sends it to the bare domain (README, Deploy).
 - cf 1.4 runs `astro build` for an Astro project, which makes no Worker and empties `dist/`. So the script bundles with
   `cf-wrangler build` and deploys with `cf deploy --prebuilt`.
