@@ -34,7 +34,8 @@
     "upload:items": "bash scripts/upload-items.sh",
     "pdf": "tsx scripts/generate-pdf.ts",
     "og:image": "bash scripts/og-image.sh",
-    "deploy": "pnpm build && pnpm pdf && wrangler pages deploy dist --project-name al-ibadah --branch main --commit-dirty=true",
+    "ship": "pnpm build && pnpm pdf && tsx scripts/ship.ts",
+    "ship:dry": "pnpm build && pnpm pdf && tsx scripts/ship.ts --dry-run",
     "knip": "knip"
   },
   "dependencies": {
