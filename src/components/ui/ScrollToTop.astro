@@ -1,8 +1,8 @@
-<div class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-[calc(1.5rem+env(safe-area-inset-right))] z-40 flex items-center gap-2">
+<div class="reading-tools lg:fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-[calc(1.5rem+env(safe-area-inset-right))] z-40 flex items-center gap-2">
   <button
     id="share-fixed"
     type="button"
-    class="p-2.5 rounded-full bg-muted/80 text-muted-foreground hover:text-foreground shadow-sm border border-border/50 opacity-0 pointer-events-none transition-all duration-200 press-scale cursor-pointer"
+    class="p-3 rounded-full bg-muted text-muted-foreground hover:text-foreground shadow-sm border border-border/50 invisible transition-all duration-200 press-scale cursor-pointer"
     aria-label="Dela"
   >
     <svg
@@ -24,7 +24,7 @@
   <button
     id="scroll-to-top"
     type="button"
-    class="p-2.5 rounded-full bg-muted/80 text-muted-foreground hover:text-foreground shadow-sm border border-border/50 opacity-0 pointer-events-none transition-all duration-200 press-scale cursor-pointer"
+    class="p-3 rounded-full bg-muted text-muted-foreground hover:text-foreground shadow-sm border border-border/50 invisible transition-all duration-200 press-scale cursor-pointer"
     aria-label="Tillbaka till toppen"
   >
     <svg
@@ -48,29 +48,23 @@
     const scrollBtn = document.getElementById('scroll-to-top')
     const shareBtn = document.getElementById('share-fixed')
 
-    const isArticle = !!document.querySelector('.prose-reading')
+    const isArticle = !!document.querySelector('.reading-page')
 
     if (scrollBtn) {
-      const show = () => {
-        scrollBtn.classList.remove('opacity-0', 'pointer-events-none')
-        if (shareBtn && isArticle) shareBtn.classList.remove('opacity-0', 'pointer-events-none')
+      const desktop = window.matchMedia('(min-width: 64rem)')
+      const update = () => {
+        const hidden = desktop.matches && window.scrollY <= 400
+        scrollBtn.classList.toggle('invisible', hidden)
+        shareBtn?.classList.toggle('invisible', hidden || !isArticle)
       }
-      const hide = () => {
-        scrollBtn.classList.add('opacity-0', 'pointer-events-none')
-        if (shareBtn) shareBtn.classList.add('opacity-0', 'pointer-events-none')
-      }
-
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (window.scrollY > 400) show()
-          else hide()
-        },
-        { passive: true },
-      )
+      const ac = new AbortController()
+      window.addEventListener('scroll', update, { passive: true, signal: ac.signal })
+      desktop.addEventListener('change', update, { signal: ac.signal })
+      document.addEventListener('astro:before-swap', () => ac.abort(), { once: true })
+      update()
 
       scrollBtn.addEventListener('click', () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        window.scrollTo({ top: 0 })
       })
     }
 

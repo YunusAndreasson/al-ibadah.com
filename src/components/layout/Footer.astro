@@ -1,11 +1,12 @@
 ---
-// A single quiet maker credit. The byline links to the maker's projects page,
-// which lists his other work — so this footer stays one line, not a link farm.
-// rel="me" ties the outbound link to the maker's verified identity.
+// A quiet maker line: the byline (to the projects page, which lists his other
+// work), a contact address and his GitHub — one line, not a link farm.
+// contact@ forwards to the maker (Cloudflare Email Routing). rel="me" ties the
+// outbound links to the maker's verified identity.
 ---
 
 <footer class="w-full mt-auto safe-bottom">
-  <div class="max-w-3xl mx-auto px-4 pt-8 pb-20 flex flex-col gap-3">
+  <div class="page-frame pt-8 pb-20 flex flex-col gap-3">
     <nav class="text-xs text-subtle-foreground flex flex-wrap gap-x-4 gap-y-2" aria-label="Sidfot">
       <a href="/om" class="nav-link">Om webbplatsen</a>
       <a href="/termer" class="nav-link">Ordlista</a>
@@ -24,6 +25,15 @@
         rel="me noopener noreferrer"
       >
         Av Yunus Andreasson
+      </a>
+      <a href="mailto:contact@al-ibadah.com" class="nav-link">contact@al-ibadah.com</a>
+      <a
+        href="https://github.com/YunusAndreasson"
+        class="nav-link"
+        target="_blank"
+        rel="me noopener noreferrer"
+      >
+        GitHub
       </a>
     </nav>
   </div>

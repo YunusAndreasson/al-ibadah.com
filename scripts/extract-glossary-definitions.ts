@@ -2,11 +2,14 @@
  * Extracts glossary term definitions from footnotes in content files.
  * Finds patterns like *term*[^n] where [^n]: contains a definition.
  *
- * Run with: pnpm tsx scripts/extract-glossary-definitions.ts
+ * Run with: pnpm extract:glossary
+ * `--check` (pnpm validate:glossary, part of pnpm verify) writes nothing and fails
+ * when src/data/glossary.ts no longer matches the terms file and the footnotes.
  */
 
 import fs from 'node:fs/promises'
 import path from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import matter from 'gray-matter'
 import { normalizeArabic } from '../src/lib/normalize-arabic.js'
 
@@ -225,6 +228,21 @@ async function generateGlossary(): Promise<void> {
 
   // Sort terms alphabetically
   glossaryTerms.sort((a, b) => a.canonical.localeCompare(b.canonical, 'sv'))
+
+  if (process.argv.includes('--check')) {
+    const { glossary: committed } = await import('../src/data/glossary')
+    const current = new Map(glossaryTerms.map((term) => [term.canonical, term]))
+    const stale = [...new Set([...current.keys(), ...Object.keys(committed)])].filter(
+      (canonical) => !isDeepStrictEqual(current.get(canonical), committed[canonical])
+    )
+    if (stale.length > 0) {
+      console.error(`src/data/glossary.ts is out of date for: ${stale.join(', ')}`)
+      console.error('Run `pnpm extract:glossary` and commit the result.')
+      process.exit(1)
+    }
+    console.log(`Glossary is up to date (${glossaryTerms.length} terms)`)
+    return
+  }
 
   // Generate TypeScript file
   const output = `// Auto-generated glossary data - DO NOT EDIT MANUALLY

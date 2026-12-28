@@ -11,30 +11,31 @@ interface Props {
   author?: string
   source?: string
   category?: string
+  topic: { name: string; href: string }
   relatedArticles?: RelatedArticle[]
 }
 
-const { title, author, source, category, relatedArticles = [] } = Astro.props
+const { title, author, source, category, topic, relatedArticles = [] } = Astro.props
 // Link the byline to the scholar's biography when one exists (author authority
 // + internal link). Returns undefined for unknown authors → plain text.
 const authorHref = bioHrefForAuthor(author)
 ---
 
-<article class="mt-8 max-w-[65ch]">
-  <header class="mb-10 sm:mb-12">
-    <h1 class="page-title mb-5" set:html={renderTitle(title)} />
+<article class="reading-page mt-[1.625rem] sm:mt-[1.875rem]">
+  <header class="mb-6 sm:mb-8">
+    <h1 class="page-title mb-4" set:html={renderTitle(title)} />
 
     {(author || source) && (
-      <div class="space-y-1 mb-3">
+      <div class="space-y-1 mb-1 leading-normal text-pretty">
         {author && (
-          <p class="text-sm font-medium text-muted-foreground">
+          <p class="text-[0.9375rem] font-medium">
             {authorHref ? <a href={authorHref} class="hover:underline">{author}</a> : author}
           </p>
         )}
-        {source && <p class="text-xs text-subtle-foreground">{source}</p>}
+        {source && <p class="text-[0.8125rem] text-muted-foreground">{source}</p>}
       </div>
     )}
-    <div class="flex items-center gap-4">
+    <div class="article-actions flex items-center gap-x-4 flex-wrap">
       <ShareButton title={title} client:idle />
       <CopyButton title={title} category={category} author={author} source={source} client:idle />
     </div>
@@ -44,6 +45,6 @@ const authorHref = bioHrefForAuthor(author)
     <slot />
   </div>
 
-  <RelatedArticles articles={relatedArticles} />
+  <RelatedArticles topic={topic} articles={relatedArticles} />
 </article>
 
