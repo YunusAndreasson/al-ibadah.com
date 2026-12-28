@@ -46,8 +46,8 @@ Before a pull request:
   short, in Swedish, optionally prefixed with the area (`SEO: …`,
   `Footer: …`).
 
-The Pages Functions in `functions/` don't run under `pnpm dev`; test them with
-`pnpm build && pnpm exec wrangler pages dev dist`.
+The Worker in `src/worker/` doesn't run under `pnpm dev`; test it with
+`pnpm ship:dry`, which publishes nothing (it needs Typst for the PDF).
 
 ## What al-Ibadah won't do
 

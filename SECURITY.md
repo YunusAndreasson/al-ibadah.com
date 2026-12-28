@@ -1,8 +1,8 @@
 # Security policy
 
-al-Ibadah is a static site on Cloudflare Pages with two Pages Functions: the
-middleware that redirects old URLs, and `/api/search`, which queries
-Cloudflare AI Search. Please report a vulnerability privately.
+al-Ibadah is a static site on Cloudflare Workers with one small Worker, which
+redirects old URLs, serves Markdown to agents and answers `/api/search` by
+querying Cloudflare AI Search. Please report a vulnerability privately.
 
 ## Reporting a vulnerability
 
@@ -24,7 +24,7 @@ In scope:
 
 - the site at https://al-ibadah.com, including its HTML, scripts and response
   headers (`public/_headers`)
-- the Pages Functions in `functions/`
+- the Worker in `src/worker/`
 - the build and validation scripts in `scripts/`, and this repository's
   workflows
 

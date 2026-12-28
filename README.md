@@ -49,8 +49,8 @@ Web Analytics, which stores no personal data.
   Cloudflare AI Search, retrieval only: the answer is the scholar's own
   passage with a link to the article, never text a model wrote.
 - **Twenty years of links still work.** The old PHP site served articles at
-  `/index.php?article=N`. A Pages Functions middleware sends each of the 1,651
-  old ids to its article with a 301.
+  `/index.php?article=N`. A Cloudflare Worker sends each of the 1,651 old ids to
+  its article with a 301.
 - **Also a book.** `pnpm pdf` typesets every article into one PDF with Typst,
   with real footnotes and Swedish hyphenation.
 
@@ -88,18 +88,20 @@ pnpm verify    # what CI runs: lint, unused code, type check, tests, validation,
 | `pnpm dev` | Dev server |
 | `pnpm build` | Legacy redirect map, content and transliteration validation, then the static build into `dist/` |
 | `pnpm verify` | `lint` + `knip` + `typecheck` + `validate:glossary` + `test` + `build` |
-| `pnpm test` | Unit tests in `tests/`: the Hijri occasions and the Pages middleware |
+| `pnpm test` | Unit tests in `tests/`: the Hijri occasions, the Worker, and what may be published |
 | `pnpm validate` | Frontmatter and Markdown structure of every article |
 | `pnpm validate:terms` | Arabic terms against the canonical spellings |
 | `pnpm validate:glossary` | That `src/data/glossary.ts` matches the terms file and the footnotes |
 | `pnpm extract:glossary` | Regenerates `src/data/glossary.ts` from the terms file and the articles' footnotes |
 | `pnpm pdf` | The collected volume, `dist/samlingsvolym.pdf` (needs [Typst](https://typst.app)) |
 | `pnpm og:image` | Renders the social card, `public/og-image.png`, from `scripts/og-image.html` |
-| `pnpm deploy` | Build, PDF, and upload to Cloudflare Pages |
+| `pnpm ship` | Build, PDF, then publish to Cloudflare Workers and check what it serves |
+| `pnpm ship:dry` | The same without the upload, checked on a local server |
 
 `pnpm dev` forwards `/api/search` queries to the production site. Title and term
-matching runs locally. To test changes to Pages Functions themselves, run
-`pnpm build && pnpm exec wrangler pages dev dist`.
+matching runs locally. The Worker doesn't run there: `pnpm ship:dry` checks it on
+Cloudflare's local server, and to click around, run `pnpm build` and then
+`pnpm exec wrangler dev --experimental-new-config --local`.
 
 ### Layout
 
@@ -110,7 +112,7 @@ src/components/       Astro components and the Preact islands (search, menu, the
 src/lib/hijri/        Hijri conversion and occasion detection
 src/data/             italicized-terms.json (the glossary's source) and generated data
 plugins/              remark-glossary-terms, rehype-qa-labels
-functions/            Cloudflare Pages Functions: legacy redirects, /api/search
+src/worker/           the Cloudflare Worker: old addresses, Markdown for agents, /api/search
 scripts/              validation, generators, PDF, font subsetting
 tests/                unit tests (node:test)
 ```
@@ -130,9 +132,28 @@ description: 'Detta är inte föreskrivet. …'
 
 ### Deploy
 
-`pnpm deploy` uploads `dist/` to the Cloudflare Pages project `al-ibadah`
-(production branch `main`) by direct upload. It needs `wrangler login`; there
-is no deploy from CI.
+`pnpm ship` publishes `dist/` and the Worker in `src/worker/` as the Cloudflare
+Worker `al-ibadah-site`. It rehearses first, then checks that Cloudflare serves
+exactly this build, and goes back to the previous version if it doesn't. It needs
+`pnpm exec cf auth login`, or `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`;
+there is no deploy from CI.
+
+`cloudflare.config.ts` says what is published where, in one of two shapes. The
+script refuses every other:
+
+- **beside**: no `domains`, `workersDev: true`. A copy on workers.dev that search
+  engines are told to skip.
+- **live**: `domains: ['al-ibadah.com']`, `workersDev: false`. The first publish in
+  this shape moves the domain to the Worker, from wherever it is, without asking.
+
+`www.al-ibadah.com` isn't on the Worker. A redirect rule on the Cloudflare zone
+sends it to the bare domain, with the path and the query kept:
+
+| | |
+| --- | --- |
+| When | `http.host eq "www.al-ibadah.com"` |
+| Then | 301 to `concat("https://al-ibadah.com", http.request.uri.path)`, preserve query string |
+| DNS | a proxied record for `www`, for example `CNAME www al-ibadah.com` |
 
 ## Under the hood
 
@@ -143,7 +164,7 @@ is no deploy from CI.
 - [hijri-rrule](https://www.npmjs.com/package/hijri-rrule) for the Islamic
   calendar
 - [Typst](https://typst.app) for the PDF
-- [Cloudflare Pages](https://pages.cloudflare.com) and
+- [Cloudflare Workers](https://workers.cloudflare.com) and
   [AI Search](https://developers.cloudflare.com/ai-search/)
 - [Biome](https://biomejs.dev) and [knip](https://knip.dev) for lint and
   unused code
