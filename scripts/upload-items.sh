@@ -2,7 +2,7 @@
 #
 # Uploads the exported articles in `dist-r2/` to the AI Search instance's
 # built-in storage via the Items API. Each file's key preserves its path
-# (e.g. `bon/slug.md`), so the search Pages Function can reconstruct the
+# (e.g. `bon/slug.md`), so the search in src/worker/search.ts can reconstruct the
 # article link from the key.
 #
 # Requires an AI Search API token (Edit + Run), passed via env:

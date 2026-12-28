@@ -1,28 +1,21 @@
 /**
- * Pages Functions middleware — SEO continuity for the migrated site.
+ * The Worker in front of the built site (cloudflare.config.ts, `entrypoint`).
  *
- * Runs on every request (root `_middleware`). Three redirect jobs, then it falls
- * straight through to `next()` for the common case (static page / asset):
+ * Cloudflare answers a request for a built file by itself. This code runs for the paths in
+ * `runWorkerFirst`, and for every address that isn't a file. Its jobs:
  *
  *  1. Legacy URLs. The pre-migration PHP site served ~20 years of indexed,
  *     back-linked articles at `/index.php?article=<id>` (and older
  *     `/admin/index.php?article=<id>`). The Astro rebuild changed every URL with
- *     no redirects, so those URLs now 404 and the site lost its rankings. We 301
- *     each known id to its current path via the generated map. Unknown ids fall
- *     through to a real 404 (never a soft 404 to the homepage).
+ *     no redirects, so those URLs 404ed and the site lost its rankings. We 301
+ *     each known id to its current path via the generated map. Unknown ids get
+ *     a real 404 (never a soft 404 to the homepage).
  *
  *  2. Removed duplicates. Some articles were published twice (the copy's slug ends
  *     in `-2`). The copies are gone; each old URL, and its `.md` twin, 301s to the
- *     article that was kept (src/data/duplicate-redirects.ts). This lives here, not
- *     in `public/_redirects`: Pages does not apply `_redirects` to requests a
- *     Function serves, and this root middleware serves them all.
+ *     article that was kept (src/data/duplicate-redirects.ts).
  *
- *  3. Host canonicalization. `www.al-ibadah.com` and `al-ibadah.com` both resolved
- *     200 (duplicate host, split signals). We 301 `www.` → apex, preserving the
- *     path and query so Google consolidates on the canonical host.
- *
- * Both path redirects run before the host check so a `www` URL reaches its target
- * in a single hop (the apex redirect would otherwise add a second hop).
+ *  3. Search: `/api/search` (./search.ts).
  *
  *  4. Markdown for AI agents. Every content route has a static Markdown twin at
  *     `<path>.md` (src/lib/agent-markdown.ts). A request that prefers
@@ -32,10 +25,22 @@
  *     carry `Vary: Accept`, and the `.md` files point back to their HTML page with
  *     a canonical Link header so search engines don't index them as duplicates.
  *
- * Pages Functions do not run under `astro dev`; test with `wrangler pages dev dist`.
+ *  5. Parts of the PDF (./ranges.ts), so that a broken download can go on.
+ *
+ * `www.al-ibadah.com` never gets here: a redirect rule on the Cloudflare zone sends it to
+ * the bare domain (README, Deploy).
+ *
+ * `public/_headers` is applied to files, also when this code fetches them, but not to
+ * answers built here. The Worker doesn't run under `astro dev`; test with `pnpm ship:dry`.
  */
-import { duplicateRedirects } from '../src/data/duplicate-redirects'
-import { legacyRedirects } from '../src/data/legacy-redirects'
+import { duplicateRedirects } from '../data/duplicate-redirects'
+import { legacyRedirects } from '../data/legacy-redirects'
+import { withRanges } from './ranges'
+import { type SearchEnv, search } from './search'
+
+export interface Env extends SearchEnv {
+  ASSETS: { fetch: (input: Request | URL | string) => Promise<Response> }
+}
 
 const APEX = 'https://al-ibadah.com'
 const LEGACY_PATHS = new Set(['/index.php', '/admin/index.php'])
@@ -48,12 +53,6 @@ function duplicateTarget(path: string): string | undefined {
     return to && `${to.slice(0, -1)}.md`
   }
   return DUPLICATES.get(path.endsWith('/') ? path : `${path}/`)
-}
-
-type Context = {
-  request: Request
-  env: { ASSETS: { fetch: (input: Request | URL | string) => Promise<Response> } }
-  next: () => Promise<Response>
 }
 
 /** q-value the Accept header gives `type` (exact or `type/*` match; the catch-all is ignored). */
@@ -85,39 +84,57 @@ function withHeaders(response: Response, headers: Record<string, string>): Respo
   return out
 }
 
-export async function onRequest(context: Context): Promise<Response> {
-  const url = new URL(context.request.url)
+/** The built file for this request, the 404 page, or 405 for anything but GET and HEAD. */
+async function file(request: Request, env: Env): Promise<Response> {
+  const response = await env.ASSETS.fetch(request)
+  // A missing or extra slash is permanent. Cloudflare's own answer, 307, says it's temporary.
+  if (response.status === 307) {
+    return new Response(null, { status: 308, headers: response.headers })
+  }
+  if (response.status !== 404) return response
 
-  // 1. Legacy ?article=<id> → current path (single hop; also lands on the apex host).
-  if (LEGACY_PATHS.has(url.pathname)) {
+  const { method } = request
+  const page = await env.ASSETS.fetch(new Request(new URL('/404', request.url), { method }))
+  if (page.status !== 200) return page
+  const notFound = new Response(page.body, { status: 404, headers: page.headers })
+  notFound.headers.set('Cache-Control', 'no-store')
+  notFound.headers.delete('ETag')
+  return notFound
+}
+
+async function answer(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url)
+  const path = url.pathname
+
+  // 1. Legacy ?article=<id> → current path. An unknown or missing id goes on to a genuine 404.
+  if (LEGACY_PATHS.has(path)) {
     const id = url.searchParams.get('article')
-    const target = id ? legacyRedirects[id] : undefined
-    if (target) return Response.redirect(APEX + target, 301)
-    // Unknown/missing id: fall through so Pages serves a genuine 404.
+    if (id && Object.hasOwn(legacyRedirects, id)) {
+      return Response.redirect(APEX + legacyRedirects[id], 301)
+    }
   }
 
-  // 2. Removed duplicate → the article that was kept (single hop; also lands on the apex host).
-  const kept = duplicateTarget(url.pathname)
+  // 2. Removed duplicate → the article that was kept.
+  const kept = duplicateTarget(path)
   if (kept) return Response.redirect(APEX + kept + url.search, 301)
 
-  // 3. www.al-ibadah.com → al-ibadah.com (keep path + query).
-  if (url.hostname.startsWith('www.')) {
-    return Response.redirect(APEX + url.pathname + url.search, 301)
-  }
+  // 3. Search.
+  if (/^\/api\/search\/?$/i.test(path)) return search(request, env)
 
-  // 4. Markdown twins. Only extension-less routes (pages) and .md files; assets pass untouched.
-  const path = url.pathname
+  // 4. Markdown twins. Only extension-less routes (pages) and .md files; other files pass untouched.
   if (path.endsWith('.md')) {
-    const response = await context.next()
+    const response = await file(request, env)
     if (!response.ok) return response
     const canonical = `${APEX}${path.slice(0, -3)}/`
     return withHeaders(response, { Link: `<${canonical}>; rel="canonical"` })
   }
-  if (/\.[a-z0-9]+$/i.test(path)) return context.next()
+  // 5. Parts of the PDF.
+  if (path === '/samlingsvolym.pdf') return withRanges(request, () => file(request, env))
+  if (/\.[a-z0-9]+$/i.test(path)) return file(request, env)
 
-  if (prefersMarkdown(context.request)) {
+  if (prefersMarkdown(request)) {
     const twin = path === '/' ? '/llms.txt' : `${path.replace(/\/+$/, '')}.md`
-    const markdown = await context.env.ASSETS.fetch(new URL(twin, url))
+    const markdown = await env.ASSETS.fetch(new URL(twin, url))
     if (markdown.ok) {
       const body = await markdown.text()
       return withHeaders(new Response(body, markdown), {
@@ -129,8 +146,18 @@ export async function onRequest(context: Context): Promise<Response> {
       })
     }
   }
-  const response = await context.next()
+  const response = await file(request, env)
   return response.headers.get('Content-Type')?.startsWith('text/html')
     ? withHeaders(response, { Vary: 'Accept' })
     : response
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const response = await answer(request, env)
+    // A copy on workers.dev stays out of search. _headers says the same for files.
+    return new URL(request.url).hostname.endsWith('.workers.dev')
+      ? withHeaders(response, { 'X-Robots-Tag': 'noindex' })
+      : response
+  },
 }

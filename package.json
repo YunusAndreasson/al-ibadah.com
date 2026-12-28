@@ -1,7 +1,7 @@
 {
   "name": "al-ibadah",
   "version": "0.2.0",
-  "description": "Islamic rulings in Swedish, set for reading: a static Astro site on Cloudflare Pages",
+  "description": "Islamic rulings in Swedish, set for reading: a static Astro site on Cloudflare Workers",
   "homepage": "https://al-ibadah.com",
   "repository": {
     "type": "git",
@@ -56,6 +56,7 @@
     "@types/hast": "^3.0.5",
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.6.12",
+    "cf": "1.4.0",
     "gray-matter": "^4.0.3",
     "knip": "^6.58.0",
     "rehype-raw": "^7.0.0",
@@ -68,6 +69,6 @@
     "typescript": "^6.0.3",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.2.0",
-    "wrangler": "^4.177.0"
+    "wrangler": "4.177.0"
   }
 }

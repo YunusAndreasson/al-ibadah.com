@@ -4,7 +4,7 @@
  * Every HTML route that holds content has a Markdown twin at `<path>.md`
  * (`/fasta/nattbon/foo/` → `/fasta/nattbon/foo.md`), and `/llms.txt` maps the
  * whole site. Agents get the source text, footnotes intact, without the HTML
- * chrome. `functions/_middleware.ts` also serves these for `Accept: text/markdown`.
+ * chrome. `src/worker/index.ts` also serves these for `Accept: text/markdown`.
  */
 import type { CollectionEntry } from 'astro:content'
 import { isNonAuthor } from '~/data/authors'

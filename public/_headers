@@ -1,15 +1,29 @@
-# Cloudflare Pages Headers
-# https://developers.cloudflare.com/pages/configuration/headers/
+# Headers on the built files, also when the Worker fetches them (src/worker/index.ts).
+# Answers the Worker builds itself don't get them.
+# https://developers.cloudflare.com/workers/static-assets/headers/
 #
 # NOTE: Cloudflare combines (concatenates) headers from every matching rule, so
 # Cache-Control must NOT be set on overlapping paths. The catch-all /* therefore
-# carries only security headers; HTML keeps Cloudflare Pages' default
+# carries no Cache-Control; HTML keeps Cloudflare's default
 # `public, max-age=0, must-revalidate`, while hashed assets opt into immutable
 # caching below.
 
 # Hashed build assets (Astro JS/CSS/fonts) - cache for 1 year (immutable)
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Files that keep their name across builds: a day in the browser. On Pages this came from the
+# zone's Browser Cache TTL, which doesn't apply to a Worker.
+/favicon.svg
+  Cache-Control: public, max-age=86400, must-revalidate
+/og-image.png
+  Cache-Control: public, max-age=86400, must-revalidate
+/ornament.svg
+  Cache-Control: public, max-age=86400, must-revalidate
+/robots.txt
+  Cache-Control: public, max-age=86400, must-revalidate
+/samlingsvolym.pdf
+  Cache-Control: public, max-age=86400, must-revalidate
 
 # Markdown twins and the agent site map (src/lib/agent-markdown.ts). Explicit
 # UTF-8 so agents don't mangle the transliteration diacritics.
@@ -19,10 +33,19 @@
 /llms.txt
   Content-Type: text/plain; charset=utf-8
 
+# The PDF's source. Workers has no type for it.
+/samlingsvolym.typ
+  Content-Type: application/octet-stream
+
 # Security headers for all responses (no Cache-Control here - see note above)
 /*
+  Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Link: </llms.txt>; rel="alternate"; type="text/plain"; title="llms.txt"
+
+# The copy on workers.dev stays out of search engines.
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

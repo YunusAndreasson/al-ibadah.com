@@ -1,6 +1,6 @@
 /**
  * Articles that were published twice. Each copy (slug ending in `-2`) was removed and
- * its URL now 301s to the article that was kept (functions/_middleware.ts), as does its
+ * its URL now 301s to the article that was kept (src/worker/index.ts), as does its
  * Markdown twin. `id` is the removed copy's pre-migration `original_id`:
  * scripts/generate-legacy-redirects.ts sends `/index.php?article=<id>` to the kept article
  * too, so no old URL loses its target.

@@ -1,16 +1,16 @@
 /**
- * Pages Function: GET /api/search?q=<query>
+ * GET /api/search?q=<query>
  *
  * Retrieval-only query to the Cloudflare AI Search instance `al-ibadah-search`.
  * No LLM generation — the answer shown to the user is the scholar's actual text.
  *
- * Pages config does not support the dedicated `ai_search` binding (Workers only),
- * so on Pages we reach AI Search through the Workers AI binding (`AI`) via
- * `env.AI.autorag(<instance>)`. We still pass `context_expansion` so the top
- * match comes back as a full, coherent passage (the whole Svar) rather than a
- * 256-token fragment. The exported documents carry a `# Title` /
- * `Kategori: … · Författare: …` header and `**Fråga:** / **Svar:**` structure, so
- * we split the question and answer out of the returned text directly.
+ * AI Search is reached through the Workers AI binding (`AI`) via
+ * `env.AI.autorag(<instance>)`, as it was on Pages, which had no binding of its own
+ * for it. We pass `context_expansion` so the top match comes back as a full,
+ * coherent passage (the whole Svar) rather than a 256-token fragment. The exported
+ * documents carry a `# Title` / `Kategori: … · Författare: …` header and
+ * `**Fråga:** / **Svar:**` structure, so we split the question and answer out of the
+ * returned text directly.
  *
  * Response shape:
  *   {
@@ -18,7 +18,7 @@
  *     answer:  { path, question?, paragraphs[], truncated } | null  // featured top match
  *   }
  *
- * Pages Functions do not run under `astro dev`; test with `wrangler pages dev dist`.
+ * It doesn't run under `astro dev`, which forwards `/api/search` to the live site.
  */
 
 const INSTANCE = 'al-ibadah-search'
@@ -50,11 +50,9 @@ interface AutoRagInstance {
   }): Promise<AiSearchResponse>
 }
 
-interface Env {
+export interface SearchEnv {
   AI: { autorag(name: string): AutoRagInstance }
 }
-
-type EventContext = { request: Request; env: Env }
 
 const RETRIEVE = 20 // candidates to pull before de-duping to one chunk per article
 const MAX_RESULTS = 8 // articles returned to the client
@@ -164,8 +162,8 @@ function paragraphsOf(
   return { paragraphs: out, truncated: false }
 }
 
-export async function onRequest(context: EventContext): Promise<Response> {
-  const url = new URL(context.request.url)
+export async function search(request: Request, env: SearchEnv): Promise<Response> {
+  const url = new URL(request.url)
   const query = url.searchParams.get('q')?.trim()
   if (!query || query.length < 2) {
     return json({ results: [], answer: null }, { headers: { 'cache-control': 'no-store' } })
@@ -173,7 +171,7 @@ export async function onRequest(context: EventContext): Promise<Response> {
 
   let result: AiSearchResponse
   try {
-    result = await context.env.AI.autorag(INSTANCE).search({
+    result = await env.AI.autorag(INSTANCE).search({
       query,
       // Both thresholds default to 0.4 and would silently drop low-score hits;
       // 0 lets reranking ORDER (not drop) results. context_expansion returns the

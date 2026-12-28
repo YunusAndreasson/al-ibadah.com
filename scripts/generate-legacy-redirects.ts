@@ -7,7 +7,7 @@
  * entire (indexed, back-linked) URL space dead-ended and the site lost its search
  * rankings. The migration kept each article's old id in frontmatter as
  * `original_id`, which lets us rebuild a 1:1 301 map. Consumed by
- * `functions/_middleware.ts`.
+ * `src/worker/index.ts`.
  *
  * The new URL mirrors the content path exactly: the content-collection id is the
  * path under `content/` minus `.md` (see `src/pages/[category]/[slug].astro` and

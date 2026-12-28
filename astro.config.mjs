@@ -36,7 +36,7 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
-    // Pages Functions don't run in Astro dev. Only proxy search, without local credentials.
+    // The Worker (src/worker) doesn't run in Astro dev. Only proxy search, without local credentials.
     server: {
       proxy: {
         '^/api/search(?:[?]|$)': {
