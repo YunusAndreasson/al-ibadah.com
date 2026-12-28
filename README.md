@@ -1,7 +1,7 @@
 <h1 align="center">al-Ibadah</h1>
 
 <p align="center">
-  Islamic rulings in Swedish: 1,653 answers from recognised scholars,<br>
+  Islamic rulings in Swedish: 1,633 answers from recognised scholars,<br>
   translated, sourced and set for reading.
 </p>
 
@@ -35,10 +35,11 @@ Web Analytics, which stores no personal data.
   text, Inter for the interface. The fonts are self-hosted subsets that
   include the combining marks the transliteration needs (k̲h, s̲h), which the
   standard Latin slices leave out.
-- **A glossary inside the text.** 271 Arabic terms, each with one canonical
-  transliteration. At build time a remark plugin finds every italicised term
-  and attaches its definition, which opens on hover or tap, so a reader never
-  leaves the page to look a word up. Footnotes open the same way.
+- **A glossary inside the text.** 183 Arabic terms, each with one canonical
+  transliteration, 133 of them with a definition. At build time a remark plugin
+  finds the italicised ones that have a definition and attaches it. It opens on
+  hover or tap, so a reader never leaves the page to look a word up. Footnotes
+  open the same way.
 - **The Hijri calendar picks the homepage.** The build converts the date to
   the Islamic calendar and leads with what's coming: Ramadan, the Hajj season,
   the day of Arafah, the Eids, Ashura.
@@ -79,16 +80,18 @@ Node 22.23 or newer and pnpm 11 (pinned under `packageManager`).
 ```sh
 pnpm install
 pnpm dev       # http://localhost:4321
-pnpm verify    # what CI runs: lint, unused code, type check, validation, build
+pnpm verify    # what CI runs: lint, unused code, type check, tests, validation, build
 ```
 
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Dev server |
 | `pnpm build` | Legacy redirect map, content and transliteration validation, then the static build into `dist/` |
-| `pnpm verify` | `lint` + `knip` + `typecheck` + `build` |
+| `pnpm verify` | `lint` + `knip` + `typecheck` + `validate:glossary` + `test` + `build` |
+| `pnpm test` | Unit tests in `tests/`: the Hijri occasions and the Pages middleware |
 | `pnpm validate` | Frontmatter and Markdown structure of every article |
 | `pnpm validate:terms` | Arabic terms against the canonical spellings |
+| `pnpm validate:glossary` | That `src/data/glossary.ts` matches the terms file and the footnotes |
 | `pnpm extract:glossary` | Regenerates `src/data/glossary.ts` from the terms file and the articles' footnotes |
 | `pnpm pdf` | The collected volume, `dist/samlingsvolym.pdf` (needs [Typst](https://typst.app)) |
 | `pnpm og:image` | Renders the social card, `public/og-image.png`, from `scripts/og-image.html` |
@@ -109,6 +112,7 @@ src/data/             italicized-terms.json (the glossary's source) and generate
 plugins/              remark-glossary-terms, rehype-qa-labels
 functions/            Cloudflare Pages Functions: legacy redirects, /api/search
 scripts/              validation, generators, PDF, font subsetting
+tests/                unit tests (node:test)
 ```
 
 Markdown goes through unified: `remark-gfm`, `remark-smartypants`, the
