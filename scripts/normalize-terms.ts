@@ -232,7 +232,6 @@ interface Replacement {
   line: number
   found: string
   canonical: string
-  context: string
 }
 
 /**
@@ -317,9 +316,6 @@ for (const filePath of mdFiles) {
       const beforeMatch = body.slice(0, match.index)
       const lineNum = bodyStart + beforeMatch.split('\n').length
 
-      // Get surrounding context
-      const lineContent = lines[lineNum - 1] || ''
-
       // Skip if the match is part of a larger word (check word boundaries)
       const charBefore = match.index > 0 ? body[match.index - 1] : ' '
       const charAfter = body[match.index + found.length] || ' '
@@ -333,10 +329,6 @@ for (const filePath of mdFiles) {
         line: lineNum,
         found,
         canonical: replacement,
-        context: lineContent.slice(
-          Math.max(0, lineContent.indexOf(found) - 20),
-          lineContent.indexOf(found) + found.length + 20
-        ),
       })
     }
   }

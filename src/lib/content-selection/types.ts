@@ -25,7 +25,6 @@ export interface SelectionOptions {
 export interface SectionContent {
   type: OccasionType | 'deep-reads' | 'important-questions'
   titleSv: string
-  titleAr: string
   articles: CompactArticle[]
   isUpcoming?: boolean
   daysUntil?: number

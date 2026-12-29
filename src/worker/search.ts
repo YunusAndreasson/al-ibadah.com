@@ -42,7 +42,6 @@ interface AiSearchResponse {
 interface AutoRagInstance {
   search(options: {
     query?: string
-    messages?: { role: string; content: string }[]
     ai_search_options?: {
       retrieval?: { max_num_results?: number; match_threshold?: number; context_expansion?: number }
       reranking?: { enabled?: boolean; model?: string; match_threshold?: number }

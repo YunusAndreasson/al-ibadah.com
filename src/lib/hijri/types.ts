@@ -24,7 +24,6 @@ export type OccasionType =
 export interface Occasion {
   type: OccasionType
   titleSv: string
-  titleAr: string
   priority: number
   description?: string
   isUpcoming?: boolean

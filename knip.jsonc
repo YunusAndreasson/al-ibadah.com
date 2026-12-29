@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "ignore": ["scripts/*.ts"],
+  "entry": ["scripts/*.ts"],
   // Read from node_modules by scripts/subset-fonts.py, which knip can't see.
   "ignoreDependencies": ["@fontsource-variable/inter", "@fontsource-variable/source-serif-4"]
 }

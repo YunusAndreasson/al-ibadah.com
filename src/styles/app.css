@@ -20,15 +20,7 @@
   --font-serif: 'Source Serif 4 Variable', Charter, 'Bitstream Charter', Georgia, serif;
   --font-arabic: 'Amiri', serif;
 
-  /* Typography Scale (Minor Third 1.2) */
   --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.25rem;
-  --font-size-2xl: 1.5rem;
-  --font-size-3xl: 1.875rem;
-  --font-size-4xl: 2.25rem;
-
 }
 
 /* Light mode - warm stone palette */
@@ -548,17 +540,6 @@ body {
   to { opacity: 1; }
 }
 
-@keyframes dialog-content-in {
-  from {
-    opacity: 0;
-    transform: scale(0.96) translateY(-8px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
 @keyframes slide-in-right {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
@@ -568,21 +549,8 @@ body {
   animation: dialog-overlay-in 0.15s ease-out;
 }
 
-.animate-dialog-content {
-  animation: dialog-content-in 0.15s ease-out;
-}
-
 .animate-slide-in-right {
   animation: slide-in-right 0.2s ease-out;
-}
-
-/* Soft, warm elevation for the command palette */
-.shadow-dialog {
-  box-shadow: 0 12px 40px oklch(0 0 0 / 0.15), 0 4px 12px oklch(0 0 0 / 0.08);
-}
-
-.dark .shadow-dialog {
-  box-shadow: 0 16px 48px oklch(0 0 0 / 0.5), 0 4px 12px oklch(0 0 0 / 0.3);
 }
 
 /* Icon rotation for theme toggle */

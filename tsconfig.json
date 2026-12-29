@@ -5,6 +5,9 @@
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
     "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
     "paths": {
       "~/*": ["./src/*"]
     }

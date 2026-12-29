@@ -113,7 +113,6 @@ function selectArticlesForSection(
   return {
     type,
     titleSv: config.titleSv,
-    titleAr: config.titleAr,
     articles: selectedArticles,
   }
 }

@@ -12,7 +12,6 @@ export interface ContentSource {
 
 interface OccasionContentConfig {
   titleSv: string
-  titleAr: string
   contentSources: ContentSource[]
   minWordCount?: number
 }
@@ -24,7 +23,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Ramadan content
   ramadan: {
     titleSv: 'Ramadan',
-    titleAr: 'رمضان',
     contentSources: [
       { type: 'subcategory', value: 'fasta/vad-som-bryter-eller-inte-bryter-fastan' },
       { type: 'subcategory', value: 'fasta/nattbon' },
@@ -38,7 +36,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Laylatul Qadr content
   'laylatul-qadr': {
     titleSv: 'Allmaktens natt',
-    titleAr: 'ليلة القدر',
     contentSources: [
       { type: 'subcategory', value: 'fasta/nattbon' },
       { type: 'keyword', value: 'allmakten' },
@@ -49,7 +46,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Eid al-Fitr content
   'eid-al-fitr': {
     titleSv: 'Eid al-Fitr',
-    titleAr: 'عيد الفطر',
     contentSources: [
       { type: 'subcategory', value: 'fasta/frivillig-fasta' },
       { type: 'keyword', value: 'eid' },
@@ -60,7 +56,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Hajj season content
   'hajj-season': {
     titleSv: 'Hajj-tiden',
-    titleAr: 'موسم الحج',
     contentSources: [
       { type: 'subcategory', value: 'vallfard/riterna-under-vallfarden' },
       { type: 'subcategory', value: 'vallfard/tawaf-och-sai' },
@@ -74,7 +69,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Day of Arafah content
   'day-of-arafah': {
     titleSv: 'Arafatdagen',
-    titleAr: 'يوم عرفة',
     contentSources: [
       { type: 'subcategory', value: 'vallfard/sta-vid-arafat' },
       { type: 'keyword', value: 'arafat' },
@@ -88,7 +82,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Eid al-Adha content
   'eid-al-adha': {
     titleSv: 'Eid al-Adha',
-    titleAr: 'عيد الأضحى',
     contentSources: [
       { type: 'subcategory', value: 'vallfard/adha-offret' },
       { type: 'subcategory', value: 'vallfard/offerdjuret' },
@@ -99,7 +92,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Ashura content
   ashura: {
     titleSv: 'Ashura',
-    titleAr: 'يوم عاشوراء',
     contentSources: [
       { type: 'keyword', value: 'ashura' },
       { type: 'path', value: '/fasta/frivillig-fasta/ashura-fastan' },
@@ -110,7 +102,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // White days content
   'white-days': {
     titleSv: 'De vita dagarna',
-    titleAr: 'الأيام البيض',
     contentSources: [
       { type: 'subcategory', value: 'fasta/frivillig-fasta' },
       { type: 'keyword', value: 'fullmane' },
@@ -121,28 +112,24 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Friday content
   friday: {
     titleSv: 'Fredagen',
-    titleAr: 'الجمعة',
     contentSources: [{ type: 'subcategory', value: 'bon/fredagsbonen' }],
   },
 
   // Monday fasting content
   'monday-fasting': {
     titleSv: 'Måndagsfasta',
-    titleAr: 'صيام الإثنين',
     contentSources: [{ type: 'subcategory', value: 'fasta/frivillig-fasta' }],
   },
 
   // Thursday fasting content
   'thursday-fasting': {
     titleSv: 'Torsdagsfasta',
-    titleAr: 'صيام الخميس',
     contentSources: [{ type: 'subcategory', value: 'fasta/frivillig-fasta' }],
   },
 
   // Deep reads - long-form spiritual content (800+ words)
   'deep-reads': {
     titleSv: 'Fördjupningar',
-    titleAr: 'قراءات عميقة',
     minWordCount: 800,
     contentSources: [
       { type: 'subcategory', value: 'troslara/tawhid' },
@@ -158,7 +145,6 @@ export const OCCASION_CONTENT_CONFIG: Record<
   // Common questions - beginner-friendly, welcoming content
   'important-questions': {
     titleSv: 'Vanliga frågor',
-    titleAr: 'أسئلة شائعة',
     contentSources: [
       { type: 'subcategory', value: 'blandat/utveckling' },
       { type: 'subcategory', value: 'blandat/akallan' },

@@ -87,7 +87,6 @@ async function walkDirectory(dir: string): Promise<string[]> {
 interface FootnoteMatch {
   term: string
   footnoteId: string
-  position: number
 }
 
 function findTermFootnoteRefs(content: string): FootnoteMatch[] {
@@ -99,7 +98,6 @@ function findTermFootnoteRefs(content: string): FootnoteMatch[] {
     matches.push({
       term: match[1],
       footnoteId: match[2],
-      position: match.index ?? 0,
     })
   }
 

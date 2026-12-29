@@ -33,7 +33,6 @@ function getOccasionDef(type: OccasionType) {
   const meta = OCCASION_METADATA[type]
   return {
     titleSv: config.titleSv,
-    titleAr: config.titleAr,
     basePriority: meta.basePriority,
     description: meta.description,
   }
@@ -182,7 +181,6 @@ export function getNextUpcomingOccasion(hijriDate?: HijriDate): Occasion | null 
   return {
     type: closest.occasion.type,
     titleSv: def.titleSv,
-    titleAr: def.titleAr,
     priority: def.basePriority,
     description: def.description,
     isUpcoming: true,

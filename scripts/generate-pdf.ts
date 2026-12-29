@@ -389,8 +389,6 @@ interface Article {
   title: string
   author: string
   categories: string[]
-  categorySlug: string
-  subcategorySlug: string
   ast: Root
 }
 
@@ -459,8 +457,6 @@ function loadContent(): Category[] {
           title: meta.title,
           author: meta.author,
           categories: meta.categories,
-          categorySlug: catSlug,
-          subcategorySlug: '',
           ast: processor.runSync(tree) as Root,
         })
       }
@@ -495,8 +491,6 @@ function loadContent(): Category[] {
           title: meta.title,
           author: meta.author,
           categories: meta.categories,
-          categorySlug: catSlug,
-          subcategorySlug: subSlug,
           ast: processor.runSync(tree) as Root,
         })
       }
@@ -741,7 +735,6 @@ interface GlossaryEntry {
 
 interface RawGlossaryTerm {
   canonical: string
-  variants: string[]
   definition?: string
 }
 
